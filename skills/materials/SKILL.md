@@ -1,6 +1,6 @@
 ---
 name: materials
-description: Produce a materials list and a rough order of magnitude (ROM) materials price for a construction job, using Bunnings retail prices as a guide. Takes off quantities for decks, stud walls, plasterboard, concrete slabs and paths, paling fences, tiling, painting, electrical rough-in, plumbing rough-in and roofing (or from a list), matches Bunnings products, prices them from the user's own price list and their Bunnings lookups (or the Bunnings API if they have their own keys), and fills the Materials Estimate workbook with the qualifications. Use when someone asks what materials they need, for a materials list or takeoff, how much timber, sheets, bags or paint to buy, what the materials will roughly cost, or for Bunnings prices for a job.
+description: 'What to buy and roughly what it costs. Use for a materials list or takeoff (deck, slab, wall, fence, roof, tiling, paint, wiring, plumbing and more), how much timber, sheets, bags or paint, which product suits, Bunnings prices, or the user''s own price list.'
 ---
 
 # Materials
@@ -11,16 +11,13 @@ qualifications that make clear what the number is and isn't.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/materials_estimating.md` (read it first: price sources, Bunnings terms, qualifications)
 - Maths: `brain/computations/materials_takeoff.md`, `materials_rom.md`
@@ -30,11 +27,9 @@ brain's folder: an installed plugin's folder is replaced on every update.
 - Template: `templates/excel/Materials_Estimate_TEMPLATE.xlsx`
 - Examples: `examples/price_list_example.csv`, `examples/deck_materials_lines.json`, `examples/materials_estimate_spec.yaml` (all prices in them are illustrative, not real)
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
-
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 
@@ -44,11 +39,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## 1. Understand the job
 

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import shutil
 import sys
@@ -38,6 +39,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import finance  # noqa: E402
 import profile as trade_profile  # noqa: E402
 
 BUSINESS = ["business_name", "abn", "licence_number", "business_address", "business_address_line_2",
@@ -70,7 +72,7 @@ def read(path: Path) -> dict:
 
 
 def write_profile(path: Path, prof: dict) -> None:
-    path.write_text("# Your profile. New jobs copy these business details; skills use your trade and state.\n"
+    finance.save_text(path, "# Your profile. New jobs copy these business details; skills use your trade and state.\n"
                     "# Change anything here, or ask: \"update my profile\".\n"
                     + yaml.safe_dump(prof, sort_keys=False, allow_unicode=True))
 
@@ -343,15 +345,34 @@ def cards(folder: Path, trade: str | None) -> dict:
 
 
 CODE_MARKERS = (".git", "package.json", "pyproject.toml", "Cargo.toml", "go.mod", "pom.xml", "Gemfile", "requirements.txt", "src")
-JOBS_WORDS = ("job", "build", "construct", "project", "work", "trade", "reno", "site", "client")
+JOBS_NAME = re.compile(r"(^|[^a-z])(jobs?|build(s|ing|er|ers)?|construction|trad(e|es|ie|ies)|renos?|renovations?|sites?)([^a-z]|$)")
 
 
-def _looks_like_new_jobs_folder(folder: Path) -> bool:
-    """An empty or near-empty folder, or one named like a jobs folder, that isn't a code project."""
-    if (folder / ".claude-plugin" / "plugin.json").exists() or any((folder / m).exists() for m in CODE_MARKERS):
+def _should_welcome(folder: Path) -> bool:
+    """Offer setup in a folder named like a jobs folder. Anywhere else, offer it once ever, in a
+    near-empty folder. Never in a code project, or once the user has a jobs folder."""
+    if any((folder / m).exists() for m in CODE_MARKERS) or any(folder.glob(".claude-plugin/plugin.json")) \
+            or any(folder.glob("*/.claude-plugin/plugin.json")):
         return False
-    visible = [p for p in folder.iterdir() if not p.name.startswith(".")] if folder.is_dir() else []
-    return len(visible) <= 5 or any(w in folder.name.lower() for w in JOBS_WORDS)
+    data = os.environ.get("CLAUDE_PLUGIN_DATA")
+    memory = Path(data) if data else None
+    if memory and (memory / "jobs_folder.txt").exists() and (Path((memory / "jobs_folder.txt").read_text()) / "profile.yaml").exists():
+        return False
+    if not JOBS_NAME.search(folder.name.lower()):
+        visible = [p for p in folder.iterdir() if not p.name.startswith(".")] if folder.is_dir() else []
+        if len(visible) > 5 or (memory and (memory / "welcomed").exists()):
+            return False
+    if memory:
+        memory.mkdir(parents=True, exist_ok=True)
+        (memory / "welcomed").touch()
+    return True
+
+
+def _remember_jobs_folder(folder: Path) -> None:
+    data = os.environ.get("CLAUDE_PLUGIN_DATA")
+    if data and (folder / "profile.yaml").exists():
+        Path(data).mkdir(parents=True, exist_ok=True)
+        (Path(data) / "jobs_folder.txt").write_text(str(folder))
 
 
 def _money(x) -> str:
@@ -363,21 +384,21 @@ def brief(folder: Path) -> str:
     folder = folder.resolve()
     st = status(folder)
     if not st["profile"] and not st["projects_register"]:
-        if not _looks_like_new_jobs_folder(folder):
+        if not _should_welcome(folder):
             return ""
         examples = ["Start a new job for the Smiths at 14 Ocean St", "Here's a supplier invoice for that job",
                     "What does the building code say about stair heights?"]
         return ("The Australian Builder's Brain plugin is installed and this folder isn't set up yet. "
-                "In your first reply, whatever the user asks: welcome them in one line, say the brain can set up this folder as their jobs folder "
+                "If the user asks for something, help with that first and add one line at the end offering setup. "
+                "If they only say hello or ask what this is: welcome them in one line, say the brain can set up this folder as their jobs folder "
                 "in a couple of minutes (the start skill), and give three examples of what they can ask, such as: "
-                + "; ".join(f'"{e}"' for e in examples) + ". "
+                + "; ".join(f'"{e}"' for e in examples) + ". Offer once, then drop it. "
                 "Ask only one question per message. If this session isn't in a folder the user chose (for example Cowork without a project), "
                 "recommend a Cowork project on a real Jobs folder before setting up, as the start skill describes. "
-                "If they're asking for something else, help with that first and offer setup after. "
                 "Run setup once only: if setup is already under way in this session or another thread, don't start it again.")
+    _remember_jobs_folder(folder)
     import projects
-    import finance
-    from datetime import date, datetime, timedelta
+    from datetime import timedelta
 
     prof = read(folder / "profile.yaml")
     biz = (prof.get("business") or {}).get("business_name") or "the user"

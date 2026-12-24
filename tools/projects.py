@@ -95,7 +95,7 @@ def save_register(path: Path, data: dict) -> None:
             else:
                 break
     body = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=120)
-    path.write_text("\n".join(head + [body]).rstrip() + "\n")
+    finance.save_text(path, "\n".join(head + [body]).rstrip() + "\n")
 
 
 def project_entry(reg: dict, code: str) -> dict:
@@ -376,7 +376,7 @@ def write_ledger(path: Path, ledger: dict) -> None:
                 head.append(line)
             else:
                 break
-    path.write_text("\n".join(head + [yaml.safe_dump(ledger, sort_keys=False, allow_unicode=True, width=120)]).rstrip() + "\n")
+    finance.save_text(path, "\n".join(head + [yaml.safe_dump(ledger, sort_keys=False, allow_unicode=True, width=120)]).rstrip() + "\n")
 
 
 def file_source(reg_path: Path, p: dict, src: Path, name: str) -> str:

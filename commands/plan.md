@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Turn a house plan into a materials estimate you can change
 argument-hint: "[the plan file, e.g. plans.pdf]"
 ---

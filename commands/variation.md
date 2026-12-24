@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Price a change on site and get it signed
 argument-hint: "[what changed, costs and any delay]"
 ---

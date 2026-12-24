@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Start a new job (folder, tags and project file)
 argument-hint: "[job name and site address]"
 ---

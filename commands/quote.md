@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Price a job and write a quote for the client
 argument-hint: "[the job, e.g. 6 x 4 m merbau deck]"
 ---

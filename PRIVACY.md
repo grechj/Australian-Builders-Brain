@@ -19,7 +19,7 @@ same as any other conversation with Claude.
 
 ## What it runs on your computer
 
-- **At the start of each session**, a setup step creates a private Python environment in the plugin's own data folder and installs four open-source packages from the Python Package Index (python-docx, openpyxl, PyYAML and pdfplumber, at the exact versions in `hooks/requirements_runtime.txt`). It only installs them again when those versions change. It then reads the jobs folder you opened to give Claude a short briefing (what's in your inbox, what's overdue). It sends nothing anywhere.
+- **At the start of each session**, a setup step creates a private Python environment in the plugin's own data folder and installs four open-source packages from the Python Package Index (python-docx, openpyxl, PyYAML and pdfplumber, at the exact versions in `hooks/requirements_runtime.txt`). It only installs them again when those versions change. It then reads the jobs folder you opened to give Claude a short briefing (what's in your inbox, what's overdue), and remembers where that folder is so it stays quiet in your other projects. It sends nothing anywhere.
 - **When you ask for something**, Claude runs the brain's Python tools on the files in your folder: filling Word and Excel templates, working out GST and claims, reading invoice PDFs, building your home page and dashboard. These run on your computer and only read and write your folder.
 
 ## What it can send, only when you ask

@@ -1,6 +1,6 @@
 ---
 name: notices
-description: Write formal construction notices for Australian builders. Produces Delay Notification Letters (extension of time claims), Site Instruction Forms, Back Charge Notices to subcontractors, and Suspension, Breach and Termination notices for non-payment or default, as filled Word documents, with revised completion dates and costs calculated. Use when someone mentions a delay, rain days, an EOT or extension of time, pushing out the completion date, instructing a trade, a site instruction, a subbie who damaged something or left a mess, a back charge, or deducting from a subbie's payment.
+description: 'Formal letters and notices. Use for rain days, delays, an extension of time (EOT), a new completion date, a site instruction, a back charge to a subbie, or a suspension, breach or termination notice. Works out dates and costs and fills the letter.'
 ---
 
 # Notices
@@ -10,27 +10,22 @@ builder's time, money and position.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/extension_of_time.md`, `brain/contracts/site_instructions_and_back_charges.md`, `brain/contracts/hia_mba_clause_map.md` (unverified)
 - Maths: `brain/computations/add_days.md` (dates), `brain/computations/variation_price.md` (back charge costs)
 - Templates: `templates/word/Delay_Notification_Letter_TEMPLATE.docx`, `Site_Instruction_Form_TEMPLATE.docx`, `Back_Charge_Notice_TEMPLATE.docx`, `Suspension_Notice_TEMPLATE.docx`, `Breach_Notice_TEMPLATE.docx`, `Termination_Notice_TEMPLATE.docx`
 - Examples: `examples/delay_001_spec.yaml`, `examples/site_instruction_001_spec.yaml`, `examples/back_charge_001_spec.yaml`
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
-
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 
@@ -40,11 +35,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## Pick the notice
 

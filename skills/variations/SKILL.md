@@ -1,6 +1,6 @@
 ---
 name: variations
-description: Draft, price and track building variations for Australian residential and commercial jobs. Produces Client Change Requests, Builder Initiated Variations, Priced Variation Notices, Variation Approval Forms and Variation Explanation Letters as filled Word documents, and updates the Variation Register. Use when a builder or tradie mentions a variation, change request, extra work, latent conditions, "var", a client wanting something changed, or needs to price or get sign-off on a change.
+description: 'Variations ("vars"), change requests and extra work. Use when the client wants a change, something unexpected turns up on site (rock, rot, latent conditions), or a change needs pricing, explaining, signing or logging. Prices it, fills the notice and keeps the register.'
 ---
 
 # Variations
@@ -10,16 +10,13 @@ variation that will get paid.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/variations.md` (read it first), `brain/contracts/hia_mba_clause_map.md`, `brain/states/overview.md`
 - Document pages: `brain/documents/<name>.md` (fields and purpose of each template)
@@ -27,11 +24,9 @@ brain's folder: an installed plugin's folder is replaced on every update.
 - Tools: `tools/compute.py`, `tools/fill_template.py`, `brain/references/attesters/check_receipt.py`
 - Example inputs: `examples/project_example.yaml`, `examples/var_001_spec.yaml`
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
-
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 
@@ -41,11 +36,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## Pick the document
 

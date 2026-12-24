@@ -1,6 +1,6 @@
 ---
 name: start
-description: Start here. Sets up the Australian Builder's Brain for a new builder or tradie in a few minutes. Asks their trade, state and business details once, checks their ABN and licence on the public registers, keeps their insurance expiry dates, makes their jobs folder, runs a practice job so they see an invoice read and filed, and shows what they can ask for their trade. Use when someone says set me up, get started, start here, I'm new, first time, how does this work, what can you do, what can the builder's brain do, help, or show me around, update my profile, check my ABN or licence, my insurance has been renewed, or when there's no profile.yaml in their folder and they ask about a job.
+description: 'Start here: "set me up", "get started", "I''m new", "what can you do", "help". Sets up a builder''s or tradie''s trade, state, business details and jobs folder, then shows what to ask. Also for updating the profile, checking their own ABN or licence, and insurance renewals.'
 ---
 
 # Start here
@@ -12,19 +12,17 @@ never show them YAML, JSON or commands unless they ask.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Work in the folder the user opened (the current working directory). That
 folder becomes their jobs folder. Never write into the brain's folder.
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 If you can't run commands at all (for example in a plain chat), skip the
 setup and the demo: welcome them, ask their trade and state, show the cards
@@ -157,7 +155,7 @@ Show the **top six** cards for their trade as a short list: each card's
 title, one line on what it does, and one example in quotes. Keep it
 scannable. Mention that they don't need exact words, and that typing `/`
 shows the brain's shortcuts (`/australian-builders-brain:job`, `:inbox`,
-`:quote`, `:variation`, `:claim`, `:invoice`, `:dashboard`, `:home`,
+`:quote`, `:plan`, `:variation`, `:claim`, `:invoice`, `:dashboard`, `:home`,
 `:today`, `:help`). This step is the point of onboarding: never skip it or
 fold it into a summary, even if the user moved on quickly; show it when
 setup finishes.

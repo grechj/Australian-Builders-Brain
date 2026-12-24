@@ -1,6 +1,6 @@
 ---
 name: accounts
-description: Get an Australian builder's or trade's job money into Xero, MYOB or QuickBooks, and summarise it for tax. Keeps the job ledger of invoices, progress claims, bills, credit notes and payments, maps it to the user's chart of accounts, exports import files (Xero CSV, MYOB AccountRight, QuickBooks Online), pushes drafts through the user's own Xero, MYOB or QuickBooks connector, works out BAS GST labels (G1, 1A, 1B) and the TPAR contractor payments report, and builds CSV extracts and a project dashboard (P&L, receipts, costs against budget, margin, time on site, job length against the average). Use when someone mentions Xero, MYOB, QuickBooks, their bookkeeper or accountant, getting invoices or bills into the books, coding to jobs, GST, BAS, a quarterly activity statement, TPAR, reporting subbie payments to the ATO, or cash vs accrual, or wants a dashboard, graphs or a CSV extract of how their jobs are going.
+description: 'Xero, MYOB, QuickBooks, BAS, GST, TPAR, or a dashboard of how the jobs are going. Use for getting invoices and bills into the books, bookkeeper or accountant questions, tax figures, reporting subbie payments, graphs or CSV extracts. Keeps each job''s ledger and makes import files or drafts to approve.'
 ---
 
 # Accounts
@@ -11,17 +11,13 @@ figures for the job. You never lodge anything and never give tax advice.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `ledger.yaml`, `accounts.yaml` and `out/` are theirs. Never
-write into the brain's folder: an installed plugin's folder is replaced on
-every update.
+directory), so `ledger.yaml`, `accounts.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/accounts_and_tax.md` (read it first), `brain/contracts/progress_payments.md`, `brain/contracts/security_of_payment.md`
 - Maths: `brain/computations/bas_summary.md`, `tpar_summary.md`, `gst.md`, `ex_gst.md`
@@ -29,10 +25,9 @@ every update.
 - Dashboard: `tools/dashboard.py` (CSV extracts and a dashboard page), maths in `brain/computations/job_dashboard.md`
 - Examples: `examples/ledger_example.yaml`, `examples/accounts_example.yaml`, `examples/projects_example.yaml`, `examples/timesheets_example.csv`
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 

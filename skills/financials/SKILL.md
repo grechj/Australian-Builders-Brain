@@ -1,6 +1,6 @@
 ---
 name: financials
-description: Track job costs and profit for Australian builders. Updates the Budget vs Actual Tracker with committed and spent costs and status, prepares the Job Profit and Loss Summary with gross margin, and runs a lessons-learned review at job close. Use when someone asks how a job is tracking, whether they're over budget, what they've committed or spent, what a job made, their margin or profit, or wants a job wrap-up or post-mortem.
+description: 'Is this job making money? Use for budget against actual, over budget, what''s been committed or spent, a job''s profit or margin, or a wrap-up of lessons learned. For Xero, tax or a dashboard across jobs use accounts.'
 ---
 
 # Financials
@@ -10,26 +10,22 @@ time to act, and learn from it when it's done.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/job_financials.md` (read it first), `brain/contracts/variations.md`, `brain/contracts/estimating_and_quoting.md` (markup vs margin)
 - Maths: `brain/computations/budget_status.md`, `margin.md`, `estimate_price.md`
 - Templates: `templates/excel/Budget_vs_Actual_Tracker_TEMPLATE.xlsx`, `Job_Profit_Loss_Summary_TEMPLATE.xlsx`, `Lessons_Learned_Register_TEMPLATE.xlsx`
 - Examples: `examples/budget_spec.yaml`, `job_pnl_spec.yaml`, `lessons_spec.yaml`
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 To get costs and claims into Xero, MYOB or QuickBooks, for GST, BAS or TPAR figures, or for a dashboard and CSV extracts across jobs (P&L, receipts, costs against budget, margin, time on site, job length against the average), use the accounts skill; its job ledger can feed the actual costs here.
 
@@ -45,11 +41,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## How's the job tracking?
 

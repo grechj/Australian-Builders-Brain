@@ -3,6 +3,19 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.17.0 (2026-12-25)
+
+A clean-up, so it's easier to install and stays out of the way.
+
+- **Set-up problems are now explained.** If Python is missing or too old, the download fails, or Python is upgraded later, the brain says so in plain words and what to do. Before, it went quiet. A failed set-up no longer leaves half an install behind.
+- **It stays out of your other projects.** The welcome shows once, or in a folder with a name like Jobs, and stops everywhere else once you have a jobs folder. It no longer mistakes folders like "website" for one, and it answers your question before offering set-up.
+- **Claude finds the right skill more reliably.** Skill descriptions are less than half as long and start with the words people say, so they fit in the space Claude allows. Typed shortcuts that repeat a skill no longer take up that space.
+- Your ledger, jobs list and profile are saved in one step, so a crash can't leave half a file.
+- The dashboard and home page have darker small print, and the dashboard fits a phone screen.
+- The release zip is smaller (4.2 MB, was 5.1 MB): it leaves out what's only used to build the brain.
+- The README starts with what you can ask, and has fixes for when something goes wrong.
+- Removed `tools/normalise_placeholders.py`, a one-off from the first template import.
+
 ## 0.16.0 (2026-12-25)
 
 - **House plans to an estimate** (`plans` skill, `/plan`): Claude reads a plan (PDF, scan or photo) into `plan.yaml`, and `tools/plan_estimate.py` turns it into a materials estimate with an offline page. Click a room to change its floor, lining, tiles, paint, ceiling, cornice or skirting, switch the cladding, roof, framing or insulation, edit prices, and the total follows. Changes save to a file the tool reads back.

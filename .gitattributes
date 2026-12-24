@@ -1,0 +1,19 @@
+# Left out of the release zip people upload to Claude: only needed to build and test the brain.
+/.github export-ignore
+/.gitattributes export-ignore
+/raw export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/docs/directory_submission.md export-ignore
+/docs/images/home.png export-ignore
+/docs/images/dashboard.png export-ignore
+/docs/images/variation_notice.png export-ignore
+/tools/test_*.py export-ignore
+/tools/ncc_ingest.py export-ignore
+/tools/ncc_pdf_ingest.py export-ignore
+/tools/ncc_anchor_repair.py export-ignore
+/tools/ncc2022_amendments.yaml export-ignore
+/tools/apply_ncc_amendments.py export-ignore
+/tools/build_*.py export-ignore
+/tools/describe_templates.py export-ignore
+/tools/okf_lint.py export-ignore
