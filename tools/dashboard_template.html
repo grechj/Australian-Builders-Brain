@@ -422,7 +422,9 @@ function init() {
     const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     r.dataset.theme = dark ? "light" : "dark"; renderJob(sel.value); });
   const fl = $("files"); (DATA.extracts || []).forEach(x => { const li = document.createElement("li"); li.appendChild(link(x.link, x.label)); fl.appendChild(li); });
-  if (!DATA.jobs.length) { document.querySelector("main").textContent = "No jobs with a start date yet."; return; }
+  if (!DATA.jobs.length) { document.querySelector("main").innerHTML = `<h1>Your dashboard</h1><p>No jobs with a start date yet, so there's nothing to add up. Once there is, this page shows for each job:</p>
+    <ul><li>profit and margin against your target</li><li>cash in, and what's still owed to you</li><li>costs against budget</li><li>time on site against the contract</li><li>every document, one click away</li></ul>
+    <p>To start, tell Claude: \u201cStart a new job for the Smiths at 14 Ocean St\u201d.</p>`; return; }
   const wanted = decodeURIComponent(location.hash.slice(1));
   const first = DATA.jobs.find(j => j.job === wanted) || DATA.jobs.find(j => j.status !== "complete") || DATA.jobs[0];
   select(first.job);

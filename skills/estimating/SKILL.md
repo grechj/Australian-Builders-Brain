@@ -51,6 +51,14 @@ guessing.
 
 ### 2. Build the estimate
 
+If `my_rates.csv` is in the jobs folder, start from it: it's what this
+business charged (`charge`) and paid (`pay`) on past jobs, all ex GST. Use
+their `latest` rate, say which job file it came from, and ask before using
+any line marked old. Costs go in as costs (`pay`), so markup isn't added
+twice to a `charge` rate. `labour_rate_ex_gst` and `target_margin_pct` in
+`profile.yaml` are ones they've confirmed. No file? Offer the archive skill
+("I can learn your rates from old quotes").
+
 Work trade by trade into the Trade Based Estimate Workbook, using `cell`
 entries as in `examples/estimate_spec.yaml`:
 
@@ -114,7 +122,7 @@ python3 $ABB/tools/fill_template.py $ABB/templates/word/Quote_Acceptance_Form_TE
     --project my_project.yaml --spec out/quote_acceptance_spec.yaml --out out/Q-00N_Acceptance.docx
 ```
 
-The fill must come back with nothing left over except `[LOGO]`.
+The fill must come back with nothing left over except `[LOGO]` (and not that, once they've set a logo).
 
 For residential work, remind the user that acceptance is not the contract.
 They need the state-compliant written contract and, above the threshold,
@@ -129,3 +137,4 @@ Python (for example in Claude.ai):
 
 - Write it from the **Structure** section of `brain/documents/<name>.md`, which lists every section, field, table and prompt in order. Keep every section, and keep the money exactly as the computation receipt gives it.
 - If they have their own branded Word template, `tools/fill_template.py` fills any `.docx` that uses the same `[PLACEHOLDERS]`.
+- For their logo and colours on every template, use the archive skill ("put my logo on everything"). After that the brand goes on by itself.

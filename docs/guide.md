@@ -154,6 +154,16 @@ any of them expires. Subbies and new suppliers get the same ABN and
 licence checks before they start or when their first invoice arrives. See
 [checking ABNs, licences and insurance](../brain/playbooks/checking_registers.md).
 
+## Your past jobs, look and rates (archive skill)
+
+Say "look through my old jobs" and point it at a folder in Dropbox, Google
+Drive, OneDrive, iCloud Drive or Box, or on your computer. It only reads.
+
+- `tools/archive.py` finds the drive folders on the computer, lists the files by type and year, picks a few recent ones to read, and checks each document adds up. `rates` writes `my_rates.csv`, using the [business rates](../brain/computations/business_rates.md) computation.
+- `tools/brand.py` finds the logo, colours and font in an old invoice, keeps your choice in `profile.yaml`, and makes branded templates in `templates/`. `tools/fill_template.py` then uses your look on everything it fills.
+- If the drive isn't on the computer, Claude can use its Google Drive, Microsoft 365 or Dropbox connector instead.
+- What a past job "left" is invoices less the bills found. It isn't profit: your own labour and overheads aren't in it.
+
 ## Projects and the inbox (projects skill)
 
 Each job gets a number, a name, tags and a standard folder (`project.yaml`,

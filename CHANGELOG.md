@@ -3,6 +3,15 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.18.0 (2026-12-25)
+
+- **Learn from your old jobs** (`archive` skill): link a folder of past jobs in Dropbox, Google Drive, OneDrive, iCloud Drive or Box, or use the drive's Claude connector. It lists what's there by name, reads the few you agree to, and never changes them (`tools/archive.py`).
+- **Your logo and colours on every document.** `tools/brand.py` takes them from an old invoice or a logo file, and makes a branded copy of all 57 Word and Excel templates with your business details in. Colours too pale for white text are darkened. Change a copy and yours is used from then on. The logo goes on Word documents only.
+- **Your own rates.** `my_rates.csv` holds what you charge and pay, with the latest, typical, lowest and highest price, and what past jobs left after bills. Documents that don't add up are refused, and rates over a year old are marked.
+- **Set-up ends with three pages:** the home page, the dashboard and a new cheat sheet of what to say and which shortcut to pick, which prints.
+- Set-up can read your business details off an old invoice instead of asking.
+- The session briefing warns when a cloud drive has kept two versions of a file.
+
 ## 0.17.0 (2026-12-25)
 
 A clean-up, so it's easier to install and stays out of the way.

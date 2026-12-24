@@ -178,7 +178,9 @@ def status(folder: Path, on_date: str | None = None) -> dict:
             "projects_register": (folder / "projects.yaml").exists(), "projects": len(projects),
             "accounts_mapping": (folder / "accounts.yaml").exists(), "inbox": (folder / "inbox").is_dir(),
             "demo": (folder / "demo" / "projects.yaml").exists(),
-            "home_page": (folder / "home.html").exists()}
+            "home_page": (folder / "home.html").exists(),
+            "dashboard": (folder / "out" / "dashboard" / "dashboard.html").exists(),
+            "past_jobs_linked": prof.get("archive") or [], "brand": bool(prof.get("brand")), "rates": (folder / "my_rates.csv").exists()}
 
 
 def find_insurance(kind: str) -> str:
@@ -327,9 +329,9 @@ def cards(folder: Path, trade: str | None) -> dict:
     state = (prof.get("settings") or {}).get("state") or None
     p = trade_profile.resolve_profile(trade, state)
     data = yaml.safe_load((ROOT / "tools" / "start_cards.yaml").read_text())
-    order = ["projects", "estimating", "plans", "materials", "contracts", "variations", "claims", "notices", "site", "safety",
+    order = ["projects", "archive", "estimating", "plans", "materials", "contracts", "variations", "claims", "notices", "site", "safety",
              "handover", "financials", "accounts", "ncc"]
-    skills = set(p["skills"]) | {"projects", "accounts", "ncc"}
+    skills = set(p["skills"]) | {"projects", "archive", "accounts", "ncc"}
     out = []
     for s in order:
         if s not in skills or s not in data["skills"]:
@@ -433,6 +435,10 @@ def brief(folder: Path) -> str:
             facts.append(f"{p.get('name') or p.get('job')} ({p.get('job')}): " + ("; ".join(bits) if bits else "nothing urgent"))
         if not active:
             facts.append("no active jobs yet")
+        clashes = [f.name for f in [*folder.glob("*conflict*.yaml"), *folder.glob("*/*conflict*.yaml")]]
+        if clashes:
+            facts.append("the cloud drive kept two versions of a file because two people saved at once: " + ", ".join(clashes[:3])
+                         + " (compare them with the original before adding anything)")
     except Exception as e:  # a briefing must never break a session
         facts.append(f"(couldn't read every job: {str(e)[:80]})")
     if st["missing_profile_fields"]:

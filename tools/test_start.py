@@ -97,7 +97,7 @@ def main() -> None:
         expect("electrician cards: no contracts or handover", ("contracts" in skills, "handover" in skills, skills[0]), (False, False, "projects"))
         expect("electrician code questions", r["cards"][-1]["say"][0], "Where do smoke alarms have to go in a house?")
         _, r = run("start.py", "cards", ws, "--trade", "builder")
-        expect("builder sees every card", len(r["cards"]), 14)
+        expect("builder sees every card", len(r["cards"]), 15)
         _, r = run("start.py", "cards", ws, "--trade", "carpenter")
         quote = [c for c in r["cards"] if c["skill"] == "estimating"][0]["say"][0]
         expect("carpenter gets carpentry examples", "deck" in quote, True)

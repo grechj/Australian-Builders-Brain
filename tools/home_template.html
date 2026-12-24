@@ -138,6 +138,9 @@ function init() {
   if (biz.business_name) $("title").textContent = biz.business_name;
   $("who").textContent = [DATA.cards.trade_title, set.state || DATA.cards.state, "as at " + DATA.as_at].filter(Boolean).join(" · ");
   if (DATA.dashboard) $("links").append(safeLink(DATA.dashboard, "Dashboard"));
+  if (DATA.cheat_sheet) $("links").append(safeLink(DATA.cheat_sheet, "Cheat sheet"));
+  if (DATA.templates) $("links").append(safeLink(DATA.templates, "Your templates"));
+  if (DATA.rates) $("links").append(safeLink(DATA.rates, "Your rates"));
   if (DATA.extracts) $("links").append(safeLink(DATA.extracts, "Extracts and import files"));
   [...$("links").children].forEach(a => a.className = "btn");
   DATA.warnings.forEach(w => $("warnings").append(h("div", { class: "warn" }, h("span", { class: "icon", "aria-hidden": "true", text: "!" }), h("span", { text: w }))));

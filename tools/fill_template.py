@@ -37,6 +37,9 @@ A --spec file is YAML with the same four keys:
 
 Excel: the "Setup" sheet is filled by matching its labels (Business Name:, ABN: ...).
 
+If the nearest profile.yaml (from the project file's folder or the current one,
+upwards) has a `brand`, its logo, colour and font are used (tools/brand.py).
+
 Prints a JSON report: what was filled, placeholders still in the document,
 bracketed instructions not yet replaced, and any replace/cell/row that
 matched nothing.
@@ -54,7 +57,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-# Placeholders the fill tool never touches: the user inserts an image.
+# The user's logo goes here (tools/brand.py). Without one, they insert an image.
 LEAVE_FOR_USER = {"[LOGO]"}
 
 # Excel Setup sheet label -> project field.
@@ -127,7 +130,8 @@ def fill_docx(src: Path, out: Path, values: dict[str, str], replaces: dict[str, 
               add_rows: dict[str, list[str]] | None = None,
               delete_rows: list[str] | None = None,
               ticks: list[str] | None = None,
-              tables: dict[str, list[str]] | None = None) -> dict:
+              tables: dict[str, list[str]] | None = None,
+              brand: dict | None = None) -> dict:
     from docx import Document
     from copy import deepcopy
 
@@ -137,6 +141,9 @@ def fill_docx(src: Path, out: Path, values: dict[str, str], replaces: dict[str, 
                             replace_in_document, set_cell_text)
 
     doc = Document(src)
+    if brand:
+        import brand as look
+        look.on_docx(doc, brand)
     filled: set[str] = set()
     unmatched: list[str] = []
 
@@ -305,10 +312,13 @@ def excel_value(cell, text: str) -> None:
         cell.value = text
 
 
-def fill_xlsx(src: Path, out: Path, values: dict[str, str], cells: dict[str, str]) -> dict:
+def fill_xlsx(src: Path, out: Path, values: dict[str, str], cells: dict[str, str], brand: dict | None = None) -> dict:
     import openpyxl
 
     wb = openpyxl.load_workbook(src)
+    if brand:
+        import brand as look
+        look.on_xlsx(wb, brand)
     filled, unmatched = [], []
     # Input cells by address ("Claims!B6": "66136.36"). Formula cells are refused.
     for address, raw in cells.items():
@@ -381,6 +391,11 @@ def main() -> None:
     rows = {str(k): str(v) for k, v in (spec.get("row") or {}).items()}
     rows.update(pair(x, "=") for x in args.row)
 
+    import brand as look
+    brand = look.load(args.project.parent if args.project else None, Path.cwd())
+    own = look.own_copy(brand, args.template)
+    args.template = own or args.template
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     suffix = args.template.suffix.lower()
     if suffix == ".docx":
@@ -390,12 +405,16 @@ def main() -> None:
         ticks = [str(x) for x in (spec.get("tick") or [])]
         tables = {str(k): [str(x) for x in (v if isinstance(v, list) else [v])]
                   for k, v in (spec.get("fill_table") or {}).items()}
-        report = fill_docx(args.template, args.out, values, replaces, cells, rows, add_rows, delete_rows, ticks, tables)
+        report = fill_docx(args.template, args.out, values, replaces, cells, rows, add_rows, delete_rows, ticks, tables, brand)
     elif suffix == ".xlsx":
-        report = fill_xlsx(args.template, args.out, values, cells)
+        report = fill_xlsx(args.template, args.out, values, cells, brand)
     else:
         raise SystemExit(f"Can't fill {suffix} files. PDFs in templates/pdf are reference checklists.")
     report["out"] = str(args.out)
+    if brand:
+        report["brand"] = "the logo file is missing: run brand.py set again" if brand["missing_logo"] else "applied"
+    if own:
+        report["template"] = "the user's own version"
     print(json.dumps(report, indent=2))
 
 

@@ -4,6 +4,7 @@
 * [Add calendar or working days to a date](add_days.md) - Moves a date forward by calendar or working days, skipping weekends, public holidays and shutdowns. Used for revised completion dates and notice deadlines.
 * [BAS GST summary](bas_summary.md) - Works out the GST labels of a Business Activity Statement (G1, G2, G3, G4, G10, G11, 1A, 1B) for one period from the job ledger, on a cash or accrual basis.
 * [Budget status](budget_status.md) - Status of each cost line (On Track, At Risk, Over Budget, Complete) from budget, committed and spent, with the forecast variance, matching the Budget vs Actual Tracker.
+* [Business rates from past jobs](business_rates.md) - Works out what a business usually charges and pays, item by item, and what past jobs left after bills, from its own old quotes, invoices and supplier bills.
 * [Estimate to quote price](estimate_price.md) - Turns estimated labour, materials and subcontract costs into a quote price with contingency, markup and GST, matching the Trade Based Estimate Workbook.
 * [Ex GST from a GST-inclusive amount](ex_gst.md) - Splits a GST-inclusive amount (a contract sum, a supplier invoice) into its ex-GST price and the GST, which is 1/11 of the total.
 * [Final account](final_account.md) - Works out the adjusted contract sum and the final claim from the contract sum, variations, PC/PS adjustments, claims to date and retention.

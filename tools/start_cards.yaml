@@ -4,9 +4,19 @@
 # `by_trade` replaces them for the common trades; `ncc_by_trade` holds the
 # building code questions. No sample job names (use "the Smith job").
 
+# `shortcuts` are the words to pick after typing / (see commands/). A skill
+# without one is listed under its own name. The cheat sheet shows them.
 skills:
+  archive:
+    title: Your past jobs and your look
+    does: Learns your prices from old quotes and bills, and puts your logo and colours on every document.
+    say:
+    - Look through my old jobs in Dropbox
+    - Put my logo on everything
+    - What do I usually charge per hour?
   projects:
     title: Jobs and paperwork
+    shortcuts: [job, inbox]
     does: Keeps a folder per job and reads the invoices, receipts and photos you drop in.
     say:
     - Start a new job for the Smiths at 14 Ocean St
@@ -14,6 +24,7 @@ skills:
     - Here's a supplier invoice for the Smith job
   estimating:
     title: Quotes
+    shortcuts: [quote]
     does: Builds estimates and quotes, compares subbie quotes and checks your margin.
     say:
     - Quote this job from my notes
@@ -28,6 +39,7 @@ skills:
     - What products have I been using most?
   plans:
     title: House plans
+    shortcuts: [plan]
     does: Reads a house plan into a materials estimate you can see, change and re-price.
     say:
     - Estimate the materials from this plan
@@ -42,6 +54,7 @@ skills:
     - What do I need before I start on site?
   variations:
     title: Variations
+    shortcuts: [variation]
     does: Prices changes, gets them signed and keeps the register.
     say:
     - 'The client wants extra work: price a variation'
@@ -49,6 +62,7 @@ skills:
     - Show me my variations on the Smith job
   claims:
     title: Claims and getting paid
+    shortcuts: [claim, invoice]
     does: Progress claims, tax invoices, payment claims under the Act, and chasing payment.
     say:
     - Invoice the client for the work done this week
@@ -90,6 +104,7 @@ skills:
     - What did we make on our last job?
   accounts:
     title: Accounts and dashboard
+    shortcuts: [dashboard]
     does: Gets your jobs into Xero, MYOB or QuickBooks, BAS and TPAR figures, and the dashboard.
     say:
     - Show me how my jobs are going
