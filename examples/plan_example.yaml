@@ -1,0 +1,55 @@
+# A house plan as the plans skill writes it down. Made up for testing: a
+# 13 x 9 m, three-bedroom house. All sizes in metres; x runs right and y runs
+# down the page from the top left corner of the building.
+job: Example house
+source: { file: example only, sheets: [], revision: "", scale: "" }
+state: NSW
+stated_floor_area_m2: 117        # what the drawing says, to check the rooms against
+
+building:
+  outline: [[0, 0], [13, 0], [13, 9], [0, 9]]
+  wall_height_m: 2.7
+  roof: { type: hip, pitch_deg: 22.5, eave_overhang_m: 0.45 }
+
+# read: how each size was found: dimension (written on the plan), scaled
+# (measured off it) or assumed. open_m: how much of a room's edge has no wall.
+rooms:
+  - { name: Bed 1, type: bedroom, x: 0, y: 0, w: 4.2, d: 4.0, height_m: 2.4, read: dimension }
+  - { name: Ensuite, type: bathroom, x: 4.2, y: 0, w: 2.0, d: 4.0, height_m: 2.4, read: dimension }
+  - { name: Hall, type: hall, x: 0, y: 4.0, w: 6.2, d: 1.2, height_m: 2.4, open_m: 1.2, read: dimension }
+  - { name: Bed 2, type: bedroom, x: 0, y: 5.2, w: 3.4, d: 3.8, height_m: 2.4, read: dimension }
+  - { name: Bathroom, type: bathroom, x: 3.4, y: 5.2, w: 2.8, d: 2.4, height_m: 2.4, read: dimension }
+  - { name: Laundry, type: laundry, x: 3.4, y: 7.6, w: 2.8, d: 1.4, height_m: 2.4, read: scaled }
+  - { name: Living, type: living, x: 6.2, y: 0, w: 6.8, d: 5.2, height_m: 2.4, open_m: 4.8, read: dimension }
+  - { name: Kitchen, type: kitchen, x: 6.2, y: 5.2, w: 3.6, d: 3.8, height_m: 2.4, open_m: 3.6, wall_tile_m2: 2.4, read: dimension }
+  - { name: Bed 3, type: bedroom, x: 9.8, y: 5.2, w: 3.2, d: 3.8, height_m: 2.4, read: dimension }
+  - { name: Alfresco, type: outdoor, x: 6.2, y: -3.0, w: 6.8, d: 3.0, height_m: 2.4, read: scaled }
+
+# One room = in an outside wall; two rooms = between them. at: its centre.
+openings:
+  - { id: W1, kind: window, rooms: [Bed 1], width_m: 1.8, height_m: 1.2, at: [0, 2.0], along: y }
+  - { id: W2, kind: window, rooms: [Ensuite], width_m: 0.6, height_m: 1.0, at: [5.2, 0], along: x }
+  - { id: W3, kind: window, rooms: [Bed 2], width_m: 1.8, height_m: 1.2, at: [1.7, 9], along: x }
+  - { id: W4, kind: window, rooms: [Bathroom], width_m: 0.6, height_m: 1.0 }
+  - { id: W5, kind: window, rooms: [Living], width_m: 2.4, height_m: 1.8, at: [13, 2.6], along: y }
+  - { id: W6, kind: window, rooms: [Kitchen], width_m: 1.8, height_m: 1.0, at: [8.0, 9], along: x }
+  - { id: W7, kind: window, rooms: [Bed 3], width_m: 1.8, height_m: 1.2, at: [11.4, 9], along: x }
+  - { id: D1, kind: door, rooms: [Hall], width_m: 0.92, height_m: 2.04, at: [0, 4.6], along: y }
+  - { id: D2, kind: door, rooms: [Living], width_m: 3.0, height_m: 2.1, at: [9.6, 0], along: x }
+  - { id: D3, kind: door, rooms: [Hall, Bed 1], width_m: 0.82, height_m: 2.04, at: [3.4, 4.0], along: x }
+  - { id: D4, kind: door, rooms: [Bed 1, Ensuite], width_m: 0.72, height_m: 2.04, at: [4.2, 3.2], along: y }
+  - { id: D5, kind: door, rooms: [Hall, Bed 2], width_m: 0.82, height_m: 2.04, at: [2.6, 5.2], along: x }
+  - { id: D6, kind: door, rooms: [Hall, Bathroom], width_m: 0.82, height_m: 2.04, at: [4.4, 5.2], along: x }
+  - { id: D7, kind: door, rooms: [Bathroom, Laundry], width_m: 0.82, height_m: 2.04, at: [4.8, 7.6], along: x }
+  - { id: D8, kind: door, rooms: [Living, Bed 3], width_m: 0.82, height_m: 2.04, at: [10.6, 5.2], along: x }
+
+# Counted off the electrical and plumbing plans (materials_takeoff parameters).
+electrical: { power_points: 18, light_points: 22, smoke_alarms: 3, data_points: 2, fan_points: 2 }
+plumbing: { toilets: 2, basins: 2, showers: 2, baths: 1, kitchen_sinks: 1, laundry_tubs: 1, washing_machines: 1, dishwashers: 1, external_taps: 2 }
+
+# Choices that differ from the starting finishes, for example from a schedule.
+house: { cladding: board, roof: sheet }
+
+not_shown:
+  - Slab, footings, outside wall frames, lintels, roof trusses and bracing (engineer or truss maker)
+  - Windows, doors, hardware, cabinets, benchtops, tapware and appliances (supplier quotes)

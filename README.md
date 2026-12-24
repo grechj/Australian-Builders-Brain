@@ -12,6 +12,7 @@
 - **The building code, in plain English.** Ask "how high does my deck balustrade need to be?" and get a straight answer with the clause, for NCC 2025 and 2022, filtered to your trade and state. Plain-English guides cover decks and stairs, wet areas, termites, bushfire, energy, smoke alarms, ceiling heights and footings, and every figure in them is checked against the code text itself.
 - **Know your materials.** Guides written for the trade: which treated pine goes where (H3, H4 or H5), screws that won't rust out near the coast, which plasterboard for which room, ordering concrete, membranes, insulation, wall wraps and paint.
 - **Materials lists and prices.** Tell it the job (deck, fence, slab, wall, cladding, retaining wall, pergola, roof, insulation and more) and it works out what to buy. It prices the list from your own price list or Bunnings product pages, reads pack sizes off the product, and buys the cheapest mix of tins or boxes.
+- **House plans to a priced materials list.** Hand it a plan and it reads the rooms, windows and doors, then gives you a page where you click a room, swap the materials and watch the price change.
 - **Licences, ABNs and insurance checked.** It checks your ABN and licence on the public registers when you set up, and a subbie's or supplier's when they start or their first invoice comes in. It warns you a month before your insurance runs out.
 - **Gets smarter as you use it.** It learns which products you actually use and spots when you switch, and you can choose to share an anonymous summary (no prices, jobs or clients) to help improve it for everyone.
 - **Made for your trade.** Builders see everything; a sparky, plumber or tiler sees what matters to them.
@@ -41,6 +42,7 @@ Things to try once you're set up:
 - *"What's the balustrade height on a deck 1.5 m off the ground in the ACT?"*
 - *"Which treated pine do I need for retaining wall posts?"*
 - *"Materials for a 6 m sleeper retaining wall, 800 mm high"*
+- *"Estimate the materials from this house plan"*
 - *"Check this subbie's licence and ABN"*
 - *"What products have I been using most?"*
 

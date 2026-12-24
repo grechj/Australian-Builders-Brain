@@ -15,6 +15,7 @@ ncc_scope:
 - '**'
 skills:
 - estimating
+- plans
 - materials
 - variations
 - claims

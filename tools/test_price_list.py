@@ -81,6 +81,23 @@ def main() -> None:
             print(("OK   " if ok else "FAIL ") + name)
         if not all(checks.values()):
             print(json.dumps(out["lines"], indent=2))
+        row = {"product": "Hume 92 x 18mm 5.4m DAR", "matches": "skirting mdf 5.4m; architrave mdf 5.4m"}
+        linked = {
+            "a pipe doesn't price its fittings": pl.score("PEX fittings 16mm", "PEX 16mm x 50m pipe") == 0 and pl.score("PEX fittings 16mm", "PEX fittings 16mm 10 pack") == 1,
+            "a gutter doesn't price its brackets": pl.score("gutter bracket", "Quad gutter 3m") == 0,
+            "a chosen product prices the line it was chosen for": pl.fit(row, "architrave mdf 5.4m") == (1.0, True),
+            "and no other line": pl.fit({"product": "low sheen interior paint 10L", "matches": "low sheen paint 10L"}, "washable interior paint 10L")[0] == 0,
+        }
+        p2 = Path(tmp) / "chosen.csv"
+        cli = [sys.executable, str(ROOT / "tools/price_list.py")]
+        subprocess.run(cli + ["new", str(p2)], check=True, capture_output=True)
+        subprocess.run(cli + ["add", str(p2), "--product", "Hardwood plank", "--unit", "length", "--price", "50", "--supplier", "Test", "--matches", "90x19 merbau decking"], check=True, capture_output=True)
+        for extra in ([], ["--use-spec"]):
+            out = json.loads(subprocess.run(cli + ["match", str(tk), "--prices", str(p2), "--no-log", *extra], capture_output=True, text=True, check=True).stdout)
+            linked["match uses the chosen product" + " with --use-spec" * bool(extra)] = [l["item"] for l in out["lines"] if l["product"]] == ["Decking boards"]
+        for name, ok in linked.items():
+            failures += not ok
+            print(("OK   " if ok else "FAIL ") + name)
         log = Path(tmp) / "materials_log.csv"
         logged = log.read_text() if log.exists() else ""
         ok = "Decking screws" in logged and "51.30" not in logged and "9.50" not in logged and "120.00" not in logged

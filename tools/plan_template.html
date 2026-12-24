@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan estimate</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6d6b66;
+  --grid: #e1e0d9; --axis: #8a8880; --ring: rgba(11,11,11,0.10); --s1: #1f66b8; --wash: rgba(42,120,214,0.08);
+  --warn: #fab219;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a199;
+    --grid: #2c2c2a; --axis: #7b7972; --ring: rgba(255,255,255,0.10); --s1: #6aaaf0; --wash: rgba(57,135,229,0.12);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 16px; margin: 0 0 10px; } h3 { font-size: 14px; margin: 14px 0 6px; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--page); display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--grid); margin-bottom: 14px; }
+.big { font-size: 26px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+button, select, input { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; min-height: 30px; }
+button { cursor: pointer; } button.main { background: var(--s1); border-color: var(--s1); color: var(--page); }
+:focus-visible { outline: 3px solid var(--s1); outline-offset: 2px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } .actions { margin-left: 0; } .bar { position: static; } }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 14px; margin-bottom: 14px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; } .head h2 { margin: 0; }
+svg { width: 100%; max-height: 62vh; display: block; }
+.room { cursor: pointer; stroke: #33312d; } .room.on { stroke: var(--s1); }
+.room:focus-visible { outline: none; stroke: var(--s1); stroke-dasharray: .25 .12; }
+svg text { fill: #0b0b0b; pointer-events: none; text-anchor: middle; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--axis); margin-right: 5px; vertical-align: -1px; }
+.row { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr); gap: 4px 8px; align-items: center; margin-bottom: 7px; }
+.row select { width: 100%; } .row button { grid-column: 2; justify-self: start; font-size: 12.5px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; color: var(--ink-2); font-weight: 600; } th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } td input { width: 86px; text-align: right; }
+tr.group th { padding-top: 14px; color: var(--ink); font-size: 14px; }
+.none { color: var(--ink-2); font-style: italic; }
+.warn { border-left: 4px solid var(--warn); padding: 2px 0 2px 10px; margin: 0 0 8px; }
+ul { margin: 0; padding-left: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="job"></h1>
+  <div class="sub" id="about"></div>
+  <div class="bar">
+    <div><div class="big" id="total"></div><div class="sub" id="range"></div></div>
+    <div><div id="delta"></div><div class="sub" id="missing"></div></div>
+    <div class="actions">
+      <button id="reset">Back to the drawings</button>
+      <button id="csv">Download table</button>
+      <button class="main" id="save">Save changes</button>
+    </div>
+    <div class="sr" role="status" id="say"></div>
+  </div>
+  <div id="warnings"></div>
+  <div class="cols">
+    <section class="card">
+      <div class="head"><h2>Plan</h2><label class="sub">Colour rooms by <select id="by"></select></label></div>
+      <div id="plan"></div>
+      <div class="key" id="key"></div>
+    </section>
+    <div>
+      <section class="card"><div class="head"><h2 id="room_title"></h2><label class="sub">Room <select id="room"></select></label></div><div class="sub" id="room_sub"></div><div id="room_form"></div></section>
+      <section class="card"><h2>Whole house</h2><div id="house_form"></div></section>
+    </div>
+  </div>
+  <section class="card">
+    <div class="head"><h2>Estimate</h2><span class="sub">All prices inc GST. Change a price, pack size or quantity and the total follows.</span></div>
+    <div class="scroll"><table><thead><tr><th scope="col">Material</th><th scope="col" class="n">Quantity</th><th scope="col">Unit</th><th scope="col" class="n">Pack size</th><th scope="col" class="n">Packs</th><th scope="col" class="n">Price each</th><th scope="col" class="n">Total</th></tr></thead><tbody id="lines"></tbody></table></div>
+  </section>
+  <section class="card"><h2>Not in this estimate</h2><ul id="not_shown"></ul></section>
+  <p class="sub">A rough order of magnitude for budgeting, not a quote. Quantities come from the plan as read and rules of thumb. Structural sizes, wiring, plumbing and waterproofing are for the engineer and licensed trades. Check quantities before ordering.</p>
+</main>
+<script id="calc">
+// The same rules as tools/plan_estimate.py. tools/test_plan.py runs both and fails if they differ.
+const ceilPacks = (q, pack) => Math.ceil(Math.round(q * 1e4) / 1e4 / pack - 1e-9);
+const cents = x => Math.round(x * 100 + 1e-7) / 100;
+function measure(room, kind, finishes) {
+  const tiled = finishes.wall_tiles === "none" ? 0 : room.tiled;
+  return { floor: room.area, ceiling: room.ceiling, walls: room.walls, tiled: room.tiled, painted: room.walls - tiled,
+           wet: room.area + tiled, perimeter: room.edge, skirting: room.skirting }[kind];
+}
+function roomUses(data, room, finishes) {
+  const out = {};
+  for (const [name, surface] of Object.entries(data.surfaces)) {
+    const amount = measure(room, surface.measure, finishes);
+    for (const [key, [rate, waste]] of Object.entries(surface.options[finishes[name]].uses))
+      out[key] = (out[key] || 0) + amount * rate * (1 + waste / 100);
+  }
+  return out;
+}
+function estimate(data, chosen, changes) {
+  const need = {}, where = {}, lines = [];
+  for (const room of data.rooms)
+    for (const [key, q] of Object.entries(roomUses(data, room, chosen.rooms[room.name])))
+      if (q > 0) { need[key] = (need[key] || 0) + q; (where[key] = where[key] || []).push(room.name); }
+  const add = (line, group) => {
+    const l = { ...line, worked_out: line.quantity, ...(changes[line.id] || {}), group };
+    l.packs = ceilPacks(l.quantity, l.pack);
+    l.total = l.price === null ? null : cents(l.packs * l.price);
+    lines.push(l);
+  };
+  for (const key of Object.keys(data.materials))
+    if (key in need) add({ ...data.materials[key], quantity: Math.round(need[key] * 1e4) / 1e4, basis: where[key].join(", ") }, "Rooms");
+  for (const [part, spec] of Object.entries(data.parts))
+    for (const l of spec.options[chosen.house[part]].lines) add(l, spec.label);
+  return { lines, total: cents(lines.reduce((s, l) => s + (l.total || 0), 0)), unpriced: lines.filter(l => l.price === null) };
+}
+</script>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = id => document.getElementById(id), copy = x => JSON.parse(JSON.stringify(x));
+const money = x => x.toLocaleString("en-AU", { style: "currency", currency: "AUD" });
+const num = (x, d = 2) => x.toLocaleString("en-AU", { maximumFractionDigits: d });
+let chosen = copy(DATA.chosen), changes = copy(DATA.changes), selected = DATA.rooms[0].name, saved = JSON.stringify([chosen, changes]);
+
+function el(tag, attrs = {}, ...kids) {
+  const e = tag.startsWith("svg:") ? document.createElementNS("http://www.w3.org/2000/svg", tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+function picker(id, options, value, onpick) {
+  const s = el("select", { id, onchange: () => { onpick(s.value); refresh(); } });
+  for (const [k, o] of Object.entries(options)) s.append(el("option", { value: k }, o.label));
+  s.value = value;
+  return s;
+}
+const roomOf = name => DATA.rooms.find(r => r.name === name);
+
+function drawPlan() {
+  const by = $("by").value, surface = DATA.surfaces[by], pts = DATA.outline.concat(...DATA.rooms.map(r => r.points));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), pad = .4;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, h = Math.max(...ys) - y0 + pad;
+  const svg = el("svg:svg", { viewBox: `${x0} ${y0} ${w} ${h}`, role: "group", "aria-label": "Floor plan. Choose a room to change its materials." });
+  const poly = p => p.map(q => q.join(",")).join(" ");
+  const pick = name => { selected = name; refresh(); };
+  for (const r of DATA.rooms.slice().sort((a, b) => (a.name === selected) - (b.name === selected))) {
+    const opt = surface.options[chosen.rooms[r.name][by]], on = r.name === selected;
+    svg.append(el("svg:polygon", { id: "shape_" + DATA.rooms.indexOf(r), points: poly(r.points), fill: opt.colour, class: "room" + (on ? " on" : ""), "stroke-width": on ? .16 : .07, tabindex: 0, role: "button",
+      "aria-pressed": on, "aria-label": `${r.name}, ${num(r.area, 1)} square metres, ${surface.label}: ${opt.label}`, onclick: () => pick(r.name),
+      onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r.name); } } }));
+  }
+  svg.append(el("svg:polygon", { points: poly(DATA.outline), fill: "none", stroke: "currentColor", "stroke-width": .14, "pointer-events": "none" }));
+  for (const o of DATA.openings) if (o.at) {
+    const [x, y] = o.at, dx = o.along === "y" ? 0 : o.width / 2, dy = o.along === "y" ? o.width / 2 : 0;
+    const line = { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, "pointer-events": "none" };
+    svg.append(el("svg:line", { ...line, stroke: "#fff", "stroke-width": .2 }), el("svg:line", { ...line, stroke: o.kind === "window" ? "#1f66b8" : "#8a5a2b", "stroke-width": .08 }));
+  }
+  for (const r of DATA.rooms) {
+    const rx = r.points.map(p => p[0]), ry = r.points.map(p => p[1]), rw = Math.max(...rx) - Math.min(...rx), rh = Math.max(...ry) - Math.min(...ry);
+    const size = Math.min(.42, rw / (r.name.length * .62), rh / 2.6), cx = Math.min(...rx) + rw / 2, cy = Math.min(...ry) + rh / 2;
+    svg.append(el("svg:text", { x: cx, y: cy, "font-size": size, "font-weight": 650 }, r.name), el("svg:text", { x: cx, y: cy + size * 1.15, "font-size": size * .8 }, `${num(r.area, 1)} m²`));
+  }
+  $("plan").replaceChildren(svg);
+  const used = new Set(DATA.rooms.map(r => chosen.rooms[r.name][by]));
+  $("key").replaceChildren(...[...used].map(k => el("span", {}, el("span", { class: "sw", style: `background:${surface.options[k].colour}` }), surface.options[k].label)),
+    el("span", {}, el("span", { class: "sw", style: "background:#1f66b8" }), "Window"), el("span", {}, el("span", { class: "sw", style: "background:#8a5a2b" }), "Door"));
+}
+
+function drawRoom(est) {
+  const r = roomOf(selected), f = chosen.rooms[selected], priced = Object.fromEntries(est.lines.map(l => [l.id, l]));
+  let share = 0, gap = false;
+  for (const [key, q] of Object.entries(roomUses(DATA, r, f))) if (q > 0) priced[key].price === null ? gap = true : share += q / priced[key].pack * priced[key].price;
+  $("room_title").textContent = selected;
+  $("room").value = selected;
+  $("room_sub").textContent = `${num(r.area, 1)} m² floor, ${num(r.walls, 1)} m² walls, ${num(r.height)} m ceiling (${{ dimension: "sizes from the drawing", scaled: "measured off the drawing", assumed: "sizes assumed" }[r.read]}). `
+    + `Finishes about ${money(share)}${gap ? ", with some materials not priced" : ""}.`;
+  const rows = [];
+  for (const [name, s] of Object.entries(DATA.surfaces)) {
+    const was = DATA.drawn.rooms[selected][name], others = DATA.rooms.filter(o => o.name !== selected && chosen.rooms[o.name][name] === was);
+    const row = el("div", { class: "row" }, el("label", { for: "pick_" + name }, s.label), picker("pick_" + name, s.options, f[name], v => { f[name] = v; }));
+    if (f[name] !== was && others.length)
+      row.append(el("button", { id: "all_" + name, onclick: () => { for (const o of others) chosen.rooms[o.name][name] = f[name]; refresh(); } }, `Change the other ${others.length} with ${s.options[was].label.toLowerCase()}`));
+    rows.push(row);
+  }
+  $("room_form").replaceChildren(...rows);
+}
+
+function drawLines(est) {
+  const body = [];
+  let group = "";
+  for (const l of est.lines) {
+    if (l.group !== group) body.push(el("tr", { class: "group" }, el("th", { colspan: 6, scope: "colgroup" }, group = l.group),
+      el("td", { class: "n" }, money(est.lines.filter(o => o.group === group).reduce((s, o) => s + (o.total || 0), 0)))));
+    const box = key => {
+      const i = el("input", { id: `${key}:${l.id}`, type: "number", min: 0, step: "any", inputmode: "decimal", "aria-label": `${l.item}, ${{ quantity: "quantity", pack: "pack size", price: "price each inc GST" }[key]}`,
+        onchange: () => {
+          const v = i.value === "" ? null : Number(i.value), c = { ...changes[l.id] };
+          if (v === null) delete c[key]; else if (!(v >= 0) || (key === "pack" && v === 0)) { refresh(); return; } else c[key] = v;
+          Object.keys(c).length ? changes[l.id] = c : delete changes[l.id];
+          refresh();
+        } });
+      i.value = l[key] === null ? "" : Math.round(l[key] * 100) / 100;
+      return el("td", { class: "n" }, i);
+    };
+    const c = changes[l.id] || {}, from = "price" in c ? "price entered here" : l.product ? `${l.product}, ${l.source}, ${l.priced_on}` : "";
+    body.push(el("tr", {}, el("td", {}, el("strong", {}, l.item), ` ${l.spec}`, el("div", { class: "sub" }, l.basis), from ? el("div", { class: "sub" }, from) : "",
+      "quantity" in c ? el("div", { class: "sub" }, `Quantity typed here: it won't follow room changes (worked out: ${num(l.worked_out)}). Clear it to go back.`) : ""),
+      box("quantity"), el("td", {}, l.unit), box("pack"), el("td", { class: "n" }, num(l.packs)), box("price"),
+      el("td", { class: "n" }, l.total === null ? el("span", { class: "none" }, "no price") : money(l.total))));
+  }
+  $("lines").replaceChildren(...body);
+}
+
+function refresh() {
+  const est = estimate(DATA, chosen, changes), base = estimate(DATA, DATA.drawn, changes), diff = cents(est.total - base.total);
+  $("total").textContent = `${money(est.total)} inc GST${est.unpriced.length ? " so far" : ""}`;
+  $("range").textContent = `${money(cents(est.total - est.total / 11))} ex GST. ` + (est.unpriced.length ? "Price the rest for a range." : `Allow ${money(est.total * .85)} to ${money(est.total * 1.3)}.`);
+  const same = JSON.stringify(chosen) === JSON.stringify(DATA.drawn), before = new Set(base.lines.map(l => l.id)), after = new Set(est.lines.map(l => l.id));
+  const gaps = [...new Set([...est.unpriced.filter(l => !before.has(l.id)), ...base.unpriced.filter(l => !after.has(l.id))].map(l => l.item.toLowerCase()))];
+  $("delta").textContent = same ? "Materials as drawn" : gaps.length ? `Can't compare with the drawings yet: no price for ${gaps[0]}${gaps.length > 1 ? ` and ${gaps.length - 1} more` : ""}`
+    : diff === 0 ? "Same cost as drawn" : `${money(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than as drawn`;
+  $("missing").textContent = est.unpriced.length ? `Incomplete: ${est.unpriced.length} of ${est.lines.length} materials have no price` : `All ${est.lines.length} materials priced`;
+  $("say").textContent = `${$("total").textContent}. ${$("delta").textContent}. ${$("missing").textContent}.`;
+  // Let the focus move first (Tab), then put it back after the redraw.
+  setTimeout(() => {
+    const id = document.activeElement && document.activeElement.id;
+    drawPlan(); drawRoom(est); drawHouse(); drawLines(est);
+    if (id && document.getElementById(id)) document.getElementById(id).focus({ preventScroll: true });
+  });
+}
+
+function drawHouse() {
+  $("house_form").replaceChildren(...Object.entries(DATA.parts).map(([part, p]) => el("div", { class: "row" }, el("label", { for: "house_" + part }, p.label),
+    picker("house_" + part, p.options, chosen.house[part], v => { chosen.house[part] = v; }))));
+}
+
+function download(name, text, type) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("save").onclick = () => {
+  download("plan_edits.json", JSON.stringify({ job: DATA.job, rooms: chosen.rooms, house: chosen.house, lines: changes }, null, 1), "application/json");
+  saved = JSON.stringify([chosen, changes]);
+  $("say").textContent = "Saved to your downloads as plan_edits.json.";
+};
+$("csv").onclick = () => {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, est = estimate(DATA, chosen, changes);
+  const rows = [["Group", "Item", "Spec", "Quantity", "Unit", "Pack size", "Packs", "Price each inc GST", "Total inc GST", "Product", "Source"]];
+  for (const l of est.lines) rows.push([l.group, l.item, l.spec, Math.round(l.quantity * 100) / 100, l.unit, l.pack, l.packs, l.price, l.total, l.product, l.source]);
+  rows.push(["Total inc GST", "", "", "", "", "", "", "", est.total, "", est.unpriced.length ? `${est.unpriced.length} materials not priced` : ""]);
+  download("estimate.csv", "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+};
+$("reset").onclick = () => { if (confirm("Put every material back to the drawings? Prices you typed stay.")) { chosen = copy(DATA.drawn); refresh(); } };
+addEventListener("beforeunload", e => { if (JSON.stringify([chosen, changes]) !== saved) e.preventDefault(); });
+
+document.title = `${DATA.job}: plan estimate`;
+$("job").textContent = DATA.job;
+$("about").textContent = ["Materials estimate from the plan", DATA.state, DATA.source.file, DATA.source.revision && `revision ${DATA.source.revision}`].filter(Boolean).join(", ");
+$("warnings").replaceChildren(...DATA.warnings.map(w => el("p", { class: "warn" }, w)));
+$("not_shown").replaceChildren(...[...DATA.not_shown, "Labour, delivery, hire, waste removal, fees and margin"].map(n => el("li", {}, n)));
+for (const [k, s] of Object.entries(DATA.surfaces)) $("by").append(el("option", { value: k }, s.label));
+for (const r of DATA.rooms) $("room").append(el("option", { value: r.name }, r.name));
+$("by").onchange = drawPlan;
+$("room").onchange = () => { selected = $("room").value; refresh(); };
+refresh();
+</script>
+</body>
+</html>
