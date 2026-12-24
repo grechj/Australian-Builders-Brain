@@ -21,7 +21,7 @@ directory), so `ledger.yaml`, `accounts.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/accounts_and_tax.md` (read it first), `brain/contracts/progress_payments.md`, `brain/contracts/security_of_payment.md`
 - Maths: `brain/computations/bas_summary.md`, `tpar_summary.md`, `gst.md`, `ex_gst.md`
-- Tool: `tools/finance.py` (check, export, payload, bas, tpar); import formats in `tools/finance_formats.yaml`
+- Tools: `tools/finance.py` (check, export, payload, bas, tpar) and `tools/xero.py` (drafts into the user's own Xero); import formats in `tools/finance_formats.yaml`
 - Dashboard: `tools/dashboard.py` (CSV extracts and a dashboard page), maths in `brain/computations/job_dashboard.md`
 - Examples: `examples/ledger_example.yaml`, `examples/accounts_example.yaml`, `examples/projects_example.yaml`, `examples/timesheets_example.csv`
 
@@ -43,7 +43,7 @@ invoices.
 
 ## Set up once
 
-1. **Software and mapping.** Ask which software they use (Xero, MYOB AccountRight, MYOB Business, QuickBooks Online). Copy `$ABB/examples/accounts_example.yaml` to `accounts.yaml`, set `software`, and fill the account codes from their chart of accounts (ask them, or read it through their connector if one is connected). Mark the mapping unchecked and suggest their bookkeeper or accountant checks it once.
+1. **Software and mapping.** Ask which software they use (Xero, MYOB AccountRight, MYOB Business, QuickBooks Online, other: `generic`). Copy `$ABB/examples/accounts_example.yaml` to `accounts.yaml`, set `software`, and fill the account codes from their chart of accounts (ask them, or read it through their connector if one is connected). Mark the mapping unchecked and suggest their bookkeeper or accountant checks it once.
 2. **GST basis.** Ask whether they report GST on a cash or accrual basis. Don't guess: it changes the BAS.
 3. **Retention.** If they hold or pay retention, ask which method their accountant uses (`brain/contracts/accounts_and_tax.md`, "Retention").
 4. **Ledger.** Copy `$ABB/examples/ledger_example.yaml` to `ledger.yaml` and set `job` to the job number.
@@ -84,19 +84,30 @@ Give the user the files and the `how_to_import` line from the report. Say
 which transactions were skipped and why (QuickBooks can't import credit
 notes; MYOB Business has no import at all).
 
-**Connector** (if the user has connected Xero, MYOB or QuickBooks to Claude):
+For any other software, or a bookkeeper, add `--software generic`: plain CSV
+with every amount, code and job.
 
-```bash
-python3 $ABB/tools/finance.py payload ledger.yaml --accounts accounts.yaml
-```
+**Drafts straight into Xero** (Claude Code only; use the import file in Cowork):
 
-1. Ask which transactions to send (usually only the new ones).
-2. Look each number up in the software first. Skip any that already exist, and say so.
-3. Show the user a table of what you'll create (number, contact, date, total inc GST, account, tax) and wait for a clear yes. This writes to their books, so the yes must be for these transactions.
-4. Create each one as a **draft** with the connector's tools, using the payload's account codes, tax codes, tracking and ISO dates. Never approve, email or pay anything.
-5. Report what was created, with links if the connector gives them, and remind them to approve the drafts.
+1. **Connect once.** `python3 $ABB/tools/xero.py check` says whether it's connected. If not, walk the user through "Xero" in `$ABB/docs/integrations.md`. Before you connect, tell them what Claude sees goes to Anthropic, and that Xero's terms ban training AI on its data, so model training must be off in Claude's Settings → Privacy. Then run `setup --client-id <theirs>` with a six-minute timeout: they sign in on Xero's page in their browser. Never open the saved keys file.
+2. **Ask which transactions to send** (usually only the new ones), then preview them. This changes nothing:
 
-Don't record payments through the connector unless asked: they usually come
+   ```bash
+   python3 $ABB/tools/xero.py send ledger.yaml --accounts accounts.yaml --only <numbers>
+   ```
+
+3. **Show them** the organisation, a table of what would be created (number, contact, date, total inc GST, account, tax), what's already in Xero, and every warning. Fix each problem with them; `xero.py accounts` lists their account codes. This writes to their books, so wait for a clear yes to this preview.
+4. **Send exactly that:** the same command with `--confirm <code from the preview>`. Never use a code they haven't seen the preview for. If the preview changes, ask again.
+5. **Report** what was created, anything that failed, and any `check` note where Xero's total differs. Remind them to approve the drafts in Xero.
+
+**Claude connectors.** Xero's and MYOB's official connectors only read
+(checked 25/12/2026): use them for questions, not to send. If the user has
+one that can create records (QuickBooks' lists tools that do), get the data
+from `finance.py payload`, look up each number first and skip any that exist,
+show the same table, wait for a clear yes, and create drafts only. If it
+can't make a draft, say so and use the import file.
+
+Never approve, email or pay anything. Don't send payments: they usually come
 in from the bank feed.
 
 ## BAS

@@ -60,6 +60,13 @@ anything else (business details, folders, software).
 Builders count as a trade (`builder` sees everything). If they name more
 than one trade, pick the main one and say they can change it.
 
+Say this once, with your reply to their answer and before you read any of
+their files or details:
+
+> One thing to know: your files stay on your computer, but whatever I read or you type goes to Anthropic, the company that makes Claude, overseas. You can stop it being used to train Claude in Settings → Privacy. Leave out anything you don't want sent.
+
+If they want more, answer from `$ABB/PRIVACY.md`.
+
 ## 2a. Old jobs (saves them typing)
 
 First save what you have, so there's a profile to add to:
@@ -84,7 +91,7 @@ claims, and that they can skip anything and add it later:
 
 - business name, ABN, licence number (or "don't need one": some trades in some states aren't licensed, such as carpenters in the ACT)
 - phone and email, and business address
-- bank details for invoices (account name, BSB, account number): optional; reassure them it stays in a file on their own computer
+- bank details for invoices (account name, BSB, account number): optional; it's saved in a file on their own computer, but typing it here sends it to Anthropic, so tell them they can add it to `profile.yaml` themselves instead
 - which accounting software they use (Xero, MYOB, QuickBooks, none)
 
 Then save it all in one go:

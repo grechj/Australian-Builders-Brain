@@ -44,6 +44,8 @@ jobs:
         run: python tools/test_plan.py
       - name: Finance exports, BAS and TPAR (hand-checked)
         run: python tools/test_finance.py
+      - name: Xero drafts and Bunnings keys (against stand-in servers)
+        run: python tools/test_integrations.py
       - name: Projects, tags and the inbox
         run: python tools/test_projects.py
       - name: First-run setup and home page

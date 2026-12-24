@@ -10,15 +10,16 @@
 #   MYOB AccountRight: "Import and export fields", Sales - Services and
 #     Purchases - Services (checked 17/10/2026). Tab-delimited, a blank line
 #     between transactions, cards, accounts, jobs and tax codes must exist.
-#     MYOB Business (the browser product) has no invoice import: use the
-#     MYOB connector instead.
+#     MYOB Business (the browser product) has no invoice import: use
+#     the generic CSV and enter them, or send it to your bookkeeper. MYOB's
+#     official Claude connector only reads (checked 25/12/2026).
 #   QuickBooks Online: invoice import (Settings > Import data > Invoices).
 #     Columns are mapped on screen, so names matter less; credit notes can't
 #     be imported, and only 100 invoices per file. The bill import is not
 #     available in every region: use the QuickBooks connector if it's missing.
 #     Draft: check against the sample file your QuickBooks offers.
 #
-# Value keys: contact, email, number, reference, date, due, description,
+# Value keys: type, abn, role, amount_inc, contact, email, number, reference, date, due, description,
 # quantity, unit_amount, amount, account, tax, tax_amount, job,
 # tracking_name, tracking_option, supplier_invoice, blank.
 
@@ -89,7 +90,7 @@ xero:
   tax_names:
     sales: {gst: GST on Income, gst_free: GST Free Income, export: GST Free Exports, input_taxed: Input Taxed, bas_excluded: BAS Excluded}
     purchases: {gst: GST on Expenses, gst_free: GST Free Expenses, capital: GST on Capital, input_taxed: Input Taxed, bas_excluded: BAS Excluded}
-  # Xero API tax codes, for pushing through the Xero connector.
+  # Xero API tax codes, used by tools/xero.py.
   api_tax_codes:
     sales: {gst: OUTPUT, gst_free: EXEMPTOUTPUT, export: EXEMPTEXPORT, input_taxed: INPUTTAXED, bas_excluded: BASEXCLUDED}
     purchases: {gst: INPUT, gst_free: EXEMPTEXPENSES, capital: CAPEXINPUT, input_taxed: INPUTTAXED, bas_excluded: BASEXCLUDED}
@@ -171,3 +172,57 @@ quickbooks:
   tax_names:
     sales: {gst: GST, gst_free: GST free, export: Export, input_taxed: Input taxed, bas_excluded: Out of scope}
     purchases: {gst: GST, gst_free: GST free, capital: Capital GST, input_taxed: Input taxed, bas_excluded: Out of scope}
+
+# For any software without its own format above (Reckon, a spreadsheet, a bookkeeper).
+generic:
+  delimiter: ","
+  extension: csv
+  separate_by_blank_line: false
+  sales:
+    file: sales
+    types: [invoice, credit_note]
+    columns:
+      - ["Type", type]
+      - ["Number", number]
+      - ["ContactName", contact]
+      - ["ContactABN", abn]
+      - ["ContactEmail", email]
+      - ["Date", date]
+      - ["DueDate", due]
+      - ["Reference", reference]
+      - ["Description", description]
+      - ["Quantity", quantity]
+      - ["UnitPriceExGST", unit_amount]
+      - ["AmountExGST", amount]
+      - ["GST", tax_amount]
+      - ["AmountIncGST", amount_inc]
+      - ["CostCategory", role]
+      - ["AccountCode", account]
+      - ["TaxCode", tax]
+      - ["Job", job]
+  purchases:
+    file: purchases
+    types: [bill, supplier_credit]
+    columns:
+      - ["Type", type]
+      - ["Number", number]
+      - ["ContactName", contact]
+      - ["ContactABN", abn]
+      - ["ContactEmail", email]
+      - ["Date", date]
+      - ["DueDate", due]
+      - ["Reference", reference]
+      - ["Description", description]
+      - ["Quantity", quantity]
+      - ["UnitPriceExGST", unit_amount]
+      - ["AmountExGST", amount]
+      - ["GST", tax_amount]
+      - ["AmountIncGST", amount_inc]
+      - ["CostCategory", role]
+      - ["AccountCode", account]
+      - ["TaxCode", tax]
+      - ["Job", job]
+  # The ledger's own tax codes, unchanged.
+  tax_names:
+    sales: {gst: gst, gst_free: gst_free, export: export, input_taxed: input_taxed, bas_excluded: bas_excluded}
+    purchases: {gst: gst, gst_free: gst_free, capital: capital, input_taxed: input_taxed, bas_excluded: bas_excluded}

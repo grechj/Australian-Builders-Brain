@@ -1,7 +1,7 @@
 {
   "name": "australian-builders-brain",
   "displayName": "Australian Builder's Brain",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Paperwork, pricing and building code help for Australian builders and tradies. Say 'set me up' to start. Quotes, variations, claims, invoices, notices, SWMS, site diary and handover, filled in from a sentence. Reads supplier invoices and house plans, works out materials, answers NCC questions for your state, and gets your jobs into Xero, MYOB or QuickBooks.",
   "author": {
     "name": "Joshua Grech"

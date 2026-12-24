@@ -2,6 +2,9 @@
 
 **Your paperwork, sorted.** A free set of Claude skills for Australian builders and tradies. Tell it what happened on site and it writes the quote, variation, claim, notice or SWMS. Drop in a supplier invoice and it reads it, checks it and files it against the job. It knows the National Construction Code for your state.
 
+> [!IMPORTANT]
+> **It runs on your computer, but it sends data to Anthropic.** Your files and the brain's tools stay on your machine. The thinking is done by Claude, Anthropic's AI, on Anthropic's servers. So what you type, and the contents of any file Claude reads (invoices, plans, client names, prices), goes to Anthropic, and you should expect it to be handled outside Australia. On Free, Pro and Max plans it may be used to train Claude unless you turn that off in **Settings → Privacy**. [What is sent, and how to limit it](PRIVACY.md#what-goes-to-anthropic)
+
 ![The home page: your jobs, what's in the inbox and what to ask](docs/images/home.png)
 
 ## What you can ask it
@@ -24,13 +27,34 @@ say it to someone in the office.
 | **Getting paid** | "Do the frame stage claim" | The claim and its invoice |
 | | "The client hasn't paid claim 3" | Your options under your state's payment laws |
 | **Paperwork** | Drop an invoice or receipt in the inbox folder | Read, checked and filed against the job |
-| | "Get this month's bills into Xero" | An import file, or drafts for you to approve (MYOB and QuickBooks too) |
+| | "Get this month's bills into Xero" | Drafts in Xero to approve, or a file to import (MYOB, QuickBooks and plain CSV too) |
 | | "How are my jobs going?" | Profit, cash and costs for every job |
 | **Finishing up** | "List the defects from today's walk-through" | Defects list, completion notice, warranties, final account |
 
 It shows only what suits your trade (22 trades, plus builder) and your state.
 You can also type `/` to pick a shortcut, such as `quote`, `plan`, `variation`,
 `claim`, `invoice`, `inbox` or `today`.
+
+## One job, start to finish
+
+You say what happened. Each step uses what the last one saved.
+
+```mermaid
+flowchart LR
+    A["Plans or a<br>description"] --> B["Materials list<br>and quote"]
+    B --> C["Contract, scope<br>and subbies"]
+    C --> D["SWMS, site diary,<br>variations, delays"]
+    D --> E["Progress claims<br>and invoices"]
+    E --> F["Defects, handover<br>and final account"]
+    G["Bills and receipts<br>in the inbox"] --> H["Job ledger"]
+    D --> H
+    E --> H
+    H --> I["Dashboard,<br>GST and TPAR figures"]
+    H --> J["Draft invoices and bills<br>in your accounts"]
+```
+
+You check and approve each document and entry. See the pieces working with
+made-up jobs in [`examples/`](examples/).
 
 ## Get started (5 minutes, no terminal)
 
@@ -58,7 +82,7 @@ Documents come out filled in from one sentence, with the money worked out and ch
 
 ## Good to know
 
-- **Your files stay yours.** Everything lives in your own folder. No accounts, no keys, nothing stored by this project.
+- **Your files stay in your folder.** This project has no server and gets nothing from you. Claude does send what it reads to Anthropic: [see how](PRIVACY.md#what-goes-to-anthropic).
 - **Money is checked, not guessed.** GST, claims, variations, BAS and TPAR come from tested calculations, with a receipt you can verify.
 - **Code answers are pinned to the code.** Every figure in a plain-English guide is checked against the NCC sentence it came from, every time the brain is updated, and every link lands on the clause it names.
 - **Your old jobs are only read.** Link a folder of past jobs and it never changes, moves or deletes anything in it.
@@ -69,8 +93,9 @@ Documents come out filled in from one sentence, with the money worked out and ch
 ## What it runs and sends
 
 - **On your computer:** at the start of a session it sets up a private Python environment (four open-source packages from PyPI, pinned in `hooks/requirements_runtime.txt`) and reads your jobs folder to brief Claude on what's waiting. When you ask for a document or figures, its Python tools read and write files in your folder.
+- **To Anthropic, whenever you use it:** what you type, the short briefing at the start of a session, and whatever Claude reads or a tool shows it. That's how Claude works; the brain can't turn it off.
 - **Nothing to this project:** no accounts, servers, tracking or data collection.
-- **Only when you ask:** drafts to your own Xero, MYOB or QuickBooks (after you approve each one), Bunnings price lookups with your own API keys or public product pages, checks of an ABN or licence on the public ABN Lookup and state licence registers, and an anonymous summary of the products you use, which you can choose to post to the brain's GitHub if it offers.
+- **Only when you ask:** draft invoices and bills to your own Xero (after you see and approve them), Bunnings price lookups with your own API keys or public product pages, checks of an ABN or licence on the public ABN Lookup and state licence registers, and an anonymous summary of the products you use, which you can choose to post to the brain's GitHub if it offers.
 
 The details are in [PRIVACY.md](PRIVACY.md).
 
@@ -91,7 +116,15 @@ Still stuck? [Tell us what happened](https://github.com/grechj/Australian-Builde
 ## Learn more
 
 - [The full guide](docs/guide.md): every skill, template and tool, profiles, pricing, the inbox, accounts and the dashboard
-- [Changelog](CHANGELOG.md) · [Contributing](AGENTS.md) (builders who check a draft page against the source make the biggest difference)
+- [Connect Bunnings, Xero, MYOB, QuickBooks or anything else](docs/integrations.md), and what's been tested
+- [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+
+## Help make it better
+
+Use it, change it, build on it. The most useful help is from people on the
+tools: check a draft page against its source, or tell us where a document
+didn't suit your job. Developers can add file formats, connections and
+calculations. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

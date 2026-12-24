@@ -49,7 +49,7 @@ their own job**, so it needs no shared accounts or keys:
 
 1. **The user's own price list** (`tools/price_list.py`): a CSV the user keeps (for example `my_prices.csv` in their job folder, git-ignored here) with product, unit, pack size, price inc GST, supplier, link and date checked. It grows with every job and can hold trade account prices that beat retail. Prices older than 90 days are re-checked.
 2. **Lookups for this job.** The user reads out shelf prices, or with their go-ahead an agent opens individual Bunnings product pages for this job's lines (found through a normal web search) and reads the price. Each price is saved to the user's list with its link and date. The Bunnings website terms allow use for your own personal purposes only,[^bunnings_terms] and its robots.txt disallows automated access to `/search` and `/api/`, so there is no scraping and no bulk collection.
-3. **Optional: the official Bunnings APIs**[^bunnings_api] via `tools/bunnings.py`, for users with their own Bunnings-approved developer credentials in the `BUNNINGS_CLIENT_ID` and `BUNNINGS_CLIENT_SECRET` environment variables. Credentials are personal: they are never shared, written to files or committed.
+3. **Optional: the official Bunnings APIs**[^bunnings_api] via `tools/bunnings.py`, for users with their own Bunnings-approved developer credentials saved with `tools/bunnings.py setup` or in environment variables. Credentials are personal: they are never shared, put in a chat, kept in the jobs folder or committed.
 
 Never commit anyone's prices to this repository. Prices are for the user's
 job, dated, and kept with the user.

@@ -142,9 +142,12 @@ Re-run `match` until the remaining unpriced lines are the ones that should
 be (ready-mix concrete, items to quote separately).
 
 **3c. Optional: the Bunnings API.** Only if the user has their own approved
-Bunnings developer credentials in `BUNNINGS_CLIENT_ID` and
-`BUNNINGS_CLIENT_SECRET`. Credentials are personal: never ask for them in
-chat, write them to a file, or use anyone else's. `python3 $ABB/tools/bunnings.py check`
+Bunnings developer keys. Keys are personal: never ask for them in chat, read
+or show the saved keys file, or use anyone else's. To set them up, walk the
+user through `$ABB/docs/integrations.md`, then give them the full command
+`python3 $ABB/tools/bunnings.py setup` to run themselves in a terminal (it
+refuses to run through you). If it says sandbox, the prices are made up:
+never put them in an estimate. `python3 $ABB/tools/bunnings.py check`
 confirms them; then `search` and `price` (see the tool's help) replace the
 manual lookups, and results still go into their price list.
 

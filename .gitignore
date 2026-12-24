@@ -14,3 +14,16 @@ my_prices*.csv
 .claude/
 materials_log*.csv
 usage_share*
+# Your own jobs, if you use a clone as your jobs folder
+/profile.yaml
+/projects.yaml
+/project.yaml
+/accounts.yaml
+/ledger.yaml
+/timesheets.csv
+/my_rates.csv
+/inbox/
+/processed/
+/archive/
+/brand/
+keys.json

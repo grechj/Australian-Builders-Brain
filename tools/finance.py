@@ -2,7 +2,7 @@
 
 Usage:
     python tools/finance.py check   ledger.yaml --accounts accounts.yaml
-    python tools/finance.py export  ledger.yaml --accounts accounts.yaml --out out/finance [--software xero|myob|quickbooks]
+    python tools/finance.py export  ledger.yaml --accounts accounts.yaml --out out/finance [--software xero|myob|quickbooks|generic]
     python tools/finance.py payload ledger.yaml --accounts accounts.yaml [--software xero]
     python tools/finance.py bas     ledger.yaml --accounts accounts.yaml --from 01/07/2026 --to 30/09/2026 --basis accrual
     python tools/finance.py tpar    ledger.yaml --accounts accounts.yaml --year 2027
@@ -14,13 +14,14 @@ the user's own account codes. Import formats live in
 tools/finance_formats.yaml.
 
 - check    validates the ledger: dates, tax codes, roles, ABNs, payments.
-- export   writes import files (Xero CSV, MYOB tab-delimited TXT, QuickBooks CSV).
+- export   writes import files (Xero CSV, MYOB tab-delimited TXT, QuickBooks CSV,
+           or generic: plain CSV for any other software, or a bookkeeper).
 - payload  prints the transactions as JSON with mapped account and tax codes,
-           for pushing through the user's own Xero, MYOB or QuickBooks connector.
+           for tools/xero.py, a connector that can create drafts, or your own code.
 - bas      runs the bas_summary computation and prints its receipt.
 - tpar     runs the tpar_summary computation and prints its receipt.
 
-Nothing here talks to any accounting system or the ATO, and nothing is lodged.
+Nothing in this file talks to any accounting system or the ATO, and nothing is lodged.
 """
 
 from __future__ import annotations
@@ -184,11 +185,12 @@ def rows_for(t: dict, ledger: dict, accounts: dict, software: str) -> list[dict]
             "reference": t.get("reference", ""), "date": t["date"], "due": t.get("due", t["date"]),
             "description": line.get("description", ""), "quantity": f"{qty:g}",
             "unit_amount": money(unit * sign), "amount": money(amount * sign), "tax_amount": money(gst * sign),
-            "unit_amount_as_entered": money(unit),
+            "unit_amount_as_entered": money(unit), "amount_as_entered": money(amount), "gst_as_entered": money(gst),
             "account": str((accounts.get("accounts") or {}).get(line["account"], line["account"])),
             "tax": tax_name(software, s, line["tax"], accounts), "job": job,
             "tracking_name": accounts.get("tracking_name", "") if job else "", "tracking_option": job,
             "supplier_invoice": str(t["number"]), "blank": "",
+            "type": t["type"], "abn": c.get("abn", ""), "role": line["account"], "amount_inc": money((amount + gst) * sign),
         })
     return rows
 
@@ -203,7 +205,7 @@ def export(ledger: dict, accounts: dict, software: str, out: Path) -> dict:
         txns = [t for t in txns if side(t) == s]
         for t in txns:
             if t["type"] not in spec["types"]:
-                skipped.append(f"{t['number']}: {software} can't import a {t['type'].replace('_', ' ')}; enter it by hand or through the connector")
+                skipped.append(f"{t['number']}: {software} can't import a {t['type'].replace('_', ' ')}; enter it by hand")
         txns = [t for t in txns if t["type"] in spec["types"]]
         if not txns:
             continue
@@ -221,6 +223,7 @@ def export(ledger: dict, accounts: dict, software: str, out: Path) -> dict:
         "xero": "Import in Xero (Sales > Invoices > Import; Purchases > Bills > Import from CSV). Choose 'tax exclusive'. Imports arrive as drafts to approve.",
         "myob": "AccountRight: File > Import Data > Sales > Service Sales (and Purchases > Service Purchases), tab-delimited, header row included. Cards, accounts, jobs and tax codes must already exist. Back up first.",
         "quickbooks": "QuickBooks Online: Settings > Import data > Invoices (and Bills where available). Map the columns on screen and choose 'exclusive of tax'. Max 100 invoices per file.",
+        "generic": "One row per line, credits negative, dates DD/MM/YYYY. Map the columns in your software's import screen, or send the files to your bookkeeper.",
     }[software]
     return {"software": software, "written": written, "skipped": skipped, "how_to_import": notes}
 
@@ -235,6 +238,7 @@ def payload(ledger: dict, accounts: dict, software: str) -> dict:
         for r, line in zip(rows_for(t, ledger, accounts, software), t["lines"]):
             lines.append({"description": r["description"], "quantity": r["quantity"],
                           "unit_amount_ex_gst": r["unit_amount_as_entered"],
+                          "amount_ex_gst": r["amount_as_entered"], "gst": r["gst_as_entered"],
                           "account_code": r["account"], "tax_name": r["tax"],
                           "tax_code": api.get(line["tax"], r["tax"]),
                           "tracking": {"name": r["tracking_name"], "option": r["tracking_option"]} if r["tracking_name"] else None})
@@ -258,7 +262,7 @@ def main() -> None:
     parser.add_argument("cmd", choices=["check", "export", "payload", "bas", "tpar"])
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--accounts", type=Path, help="account mapping YAML (examples/accounts_example.yaml)")
-    parser.add_argument("--software", choices=list(FORMATS), help="xero, myob or quickbooks (default: from the mapping)")
+    parser.add_argument("--software", choices=list(FORMATS), help="default: from the mapping")
     parser.add_argument("--out", type=Path, default=Path("out/finance"))
     parser.add_argument("--from", dest="start", help="BAS period start, DD/MM/YYYY")
     parser.add_argument("--to", dest="end", help="BAS period end, DD/MM/YYYY")
