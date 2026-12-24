@@ -60,7 +60,24 @@ anything else (business details, folders, software).
 Builders count as a trade (`builder` sees everything). If they name more
 than one trade, pick the main one and say they can change it.
 
+## 2a. Old jobs (saves them typing)
+
+First save what you have, so there's a profile to add to:
+
+```bash
+python3 $ABB/tools/start.py setup --trade <trade> --state <STATE>
+```
+
+> Do you keep old quotes and invoices in Dropbox, Google Drive, OneDrive or a folder on this computer? Point me at them and I can copy your details and logo, set up your templates, and learn what you charge. I only read them. Or skip it and do it later.
+
+- **Yes:** follow the archive skill (`$ABB/skills/archive/SKILL.md`): steps 1 to 3 now (find, scan, their look and details). Offer step 4 (prices and costs) after the business details are confirmed, or leave it for later if they're short of time.
+- **No, or later:** carry on. Mention once that "put my logo on everything" works any time.
+
 ## 3. Business details (for their documents)
+
+If an old invoice gave you these, show what you read and only ask for what's
+missing. Have them check the bank details.
+
 
 Ask in one message, and say it's what goes on their quotes, invoices and
 claims, and that they can skip anything and add it later:
@@ -168,7 +185,8 @@ If yes, hand over to the projects skill (`new`).
 
 ## 7. Finish on the home page
 
-Always end setup here, whether or not they made a job:
+Always end setup here, whether or not they made a job. This builds three
+pages: the home page, the dashboard and the cheat sheet.
 
 ```bash
 python3 $ABB/tools/home.py projects.yaml
@@ -176,7 +194,13 @@ python3 $ABB/tools/home.py projects.yaml
 
 Open `home.html` for them (show the file, or give the path to double-click)
 and say it's the page to open any time: their jobs, what's waiting in the
-inbox, and what to ask, with copy buttons. Next time they start a session
+inbox, and what to ask, with copy buttons. Then show the other two, one line
+each:
+
+- **Dashboard** (`out/dashboard/dashboard.html`): profit, cash and costs for every job. With no jobs yet it only says what it will show, so open the practice job's (`demo/out/dashboard/dashboard.html`) if they did it, and say it's sample data.
+- **Cheat sheet** (`cheat_sheet.html`): what to say and the `/` shortcut for each job. It prints, for the ute or the office wall.
+
+Next time they start a session
 in this folder the brain opens with a short briefing on its own.
 
 ## Updating the profile later

@@ -11,6 +11,7 @@ say it to someone in the office.
 
 | When | Say something like | You get |
 |---|---|---|
+| **Setting up** | "Look through my old jobs in Dropbox" | Your logo and colours on every document, and your own rates to quote from |
 | **Pricing** | "Quote a 6 x 4 m merbau deck" | A quote, with your margin worked out |
 | | "What materials do I need for a 30 m² slab?" | A shopping list and a rough cost |
 | | "Estimate the materials from this house plan" | A page where you swap materials and see the price move |
@@ -39,7 +40,7 @@ You need a Claude Pro or Max plan and the [Claude desktop app](https://claude.ai
 2. Enter `grechj/Australian-Builders-Brain` and press **Sync**. On the **Discover** tab, find **Australian Builder's Brain** and click **Add**. Turn on **Sync automatically** to get updates.
 3. In the desktop app, open **Cowork**, then **Projects → +**. Choose **Start from scratch** and call it `Jobs` (or **Use an existing folder**, for example one in Dropbox, Google Drive or OneDrive so you can add photos from your phone).
 4. Click the project to start a session. The brain says hello and offers to set you up.
-5. Say **"set me up"**. It asks your trade, state and business details, walks you through a practice job and shows you what to ask. The first session can take a little longer to start while it gets its tools ready.
+5. Say **"set me up"**. It asks your trade, state and business details (or reads them off an old invoice), walks you through a practice job and shows you what to ask. You finish with a home page, a dashboard and a cheat sheet to print. The first session can take a little longer to start while it gets its tools ready.
 
 If adding the marketplace fails in the desktop app, do step 1 and 2 on claude.ai in a browser; the plugin then appears in the desktop app too. No luck either way? Download **australian-builders-brain.zip** from the [latest release](https://github.com/grechj/Australian-Builders-Brain/releases/latest) and use **Add → Upload plugin** instead (re-upload a new zip to update).
 
@@ -60,6 +61,7 @@ Documents come out filled in from one sentence, with the money worked out and ch
 - **Your files stay yours.** Everything lives in your own folder. No accounts, no keys, nothing stored by this project.
 - **Money is checked, not guessed.** GST, claims, variations, BAS and TPAR come from tested calculations, with a receipt you can verify.
 - **Code answers are pinned to the code.** Every figure in a plain-English guide is checked against the NCC sentence it came from, every time the brain is updated, and every link lands on the clause it names.
+- **Your old jobs are only read.** Link a folder of past jobs and it never changes, moves or deletes anything in it.
 - **Your prices stay private.** The brain records what products are sold as (sizes and pack sizes), never what anyone paid. Your price list and materials log live in your folder, and nothing is shared unless you post it yourself.
 - **You approve everything.** Nothing goes into your books or out the door until you say yes.
 - **Drafts, not legal advice.** Check documents against your contract, and get advice on disputes.
@@ -80,6 +82,7 @@ The details are in [PRIVACY.md](PRIVACY.md).
 | It says Python isn't installed, or is too old | Install it from [python.org/downloads](https://www.python.org/downloads/), then start a new session. |
 | It says the document tools couldn't be downloaded | Check your internet, then start a new session. Some work networks block the download: try your phone's hotspot. |
 | It can't find your jobs | Open the same project or folder you set up in. |
+| It can't see your Dropbox, Google Drive or OneDrive | In Cowork, add the drive's folder to your project. On a Mac, allow Claude in **System Settings → Privacy & Security → Files and Folders**. If the drive isn't on this computer, connect it in **Customize → Connectors**. |
 | You're on Windows | Use **Cowork**. The Code tab on Windows hasn't been tested. |
 | Something looks wrong in a document | Tell it what's wrong and it'll fix it. Always check before you send. |
 

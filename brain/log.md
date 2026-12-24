@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-25
+* **Creation**: Added the [business rates](/computations/business_rates.md) computation: what a business charges and pays, and what past jobs left after bills, from its own old documents.
+
 ## 2026-10-21
 * **Update**: Every link into the [NCC](/ncc/index.md) and on the [state pages](/states/index.md) now lands on its clause: state-added clauses got anchors, NCC 2022 state clauses answer to their plain code, and links to Part variations point at the page (`tools/ncc_anchor_repair.py`, run by both ingests).
 * **Creation**: Added [plain-English guides](/guides/index.md): eight [code guides](/guides/code/index.md) with every figure pinned to the NCC text, and nine [material guides](/guides/materials/index.md).

@@ -9,13 +9,15 @@ position (contract, invoiced, received, outstanding, margin, forecast, time)
 and its latest documents, what's waiting in the inbox, and "things you can
 say" for their trade, with a copy button on each. It also rebuilds the
 dashboard and extracts in out/dashboard/ (tools/dashboard.py), which the
-home page links to.
+home page links to, and cheat_sheet.html: what to say and which shortcut to
+pick, on a page that prints.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import os
 import subprocess
@@ -72,7 +74,23 @@ def build(reg_path: Path, as_at: str) -> dict:
             "insurance_labels": start.INSURANCE, "projects": rows,
             "unassigned": [i for i in waiting if not i["project"]], "cards": cards,
             "dashboard": "out/dashboard/dashboard.html" if (out / "dashboard.html").exists() else "",
+            "cheat_sheet": "cheat_sheet.html", "templates": "templates/" if (ws / "templates").is_dir() else "",
+            "rates": "my_rates.csv" if (ws / "my_rates.csv").exists() else "",
             "extracts": "out/dashboard/" if (out / "jobs.csv").exists() else "", "warnings": warnings}
+
+
+def cheat_sheet(folder: Path, cards: dict, business: str) -> Path:
+    esc = html.escape
+    blocks = []
+    for c in cards["cards"]:
+        keys = "".join(f"<kbd>/{esc(k)}</kbd>" for k in c.get("shortcuts") or [c["skill"]])
+        says = "".join(f"<li>\u201c{esc(s)}\u201d</li>" for s in c["say"][:3])
+        blocks.append(f"<section><h2>{esc(c['title'])}</h2><p class='keys'>{keys}</p><p>{esc(c['does'])}</p><ul>{says}</ul></section>")
+    who = " \u00b7 ".join(x for x in (business, cards["trade_title"], cards["state"]) if x)
+    page = folder / "cheat_sheet.html"
+    template = (ROOT / "tools" / "cheat_sheet_template.html").read_text(encoding="utf-8")
+    page.write_text(template.replace("<!--WHO-->", esc(who)).replace("<!--CARDS-->", "\n".join(blocks)), encoding="utf-8")
+    return page
 
 
 def main() -> None:
@@ -84,7 +102,8 @@ def main() -> None:
     page = a.register.resolve().parent / "home.html"
     template = (ROOT / "tools" / "home_template.html").read_text()
     page.write_text(template.replace("/*__DATA__*/null", json.dumps(data, default=str).replace("</", "<\\/")))
-    print(json.dumps({"home": str(page), "projects": len(data["projects"]),
+    sheet = cheat_sheet(page.parent, data["cards"], (data["profile"].get("business") or {}).get("business_name") or "")
+    print(json.dumps({"home": str(page), "cheat_sheet": str(sheet), "dashboard": str(page.parent / data["dashboard"]) if data["dashboard"] else "", "projects": len(data["projects"]),
                       "inbox_waiting": sum(len(p["inbox"]) for p in data["projects"]) + len(data["unassigned"]),
                       "missing_profile_fields": data["missing"], "warnings": data["warnings"]}, indent=2))
 
