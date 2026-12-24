@@ -39,7 +39,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalogue  # noqa: E402
 import usage  # noqa: E402
 
-COLUMNS = ["product", "item_number", "unit", "pack_size", "price_inc_gst", "supplier", "url", "checked_on", "notes"]
+COLUMNS = ["product", "item_number", "unit", "pack_size", "price_inc_gst", "supplier", "url", "checked_on", "notes", "matches"]
+# A pipe must never price its fittings, nor a gutter its brackets: these words have to be in the product name.
+PARTS = {"fittings", "bracket", "brackets"}
 # Tokens that must agree for a match to count: sizes, lengths, grades, treatment classes.
 KEY_TOKEN = re.compile(r"^(\d+x\d+(x\d+)?|\d+(\.\d+)?(m|mm|kg|l|m2)|h[1-6]|mgp\d+|f\d+|m\d+|sl\d+|class\d)$")
 STOP = {"to", "suit", "the", "and", "or", "of", "for", "with", "a", "lengths", "length", "each", "bags", "bag", "box", "if"}
@@ -59,9 +61,20 @@ def score(want: str, product: str) -> float:
     if not w:
         return 0.0
     keys = {t for t in w if KEY_TOKEN.match(t)}
-    if keys - p:
+    if keys - p or (w & PARTS) - p:
         return 0.0
     return len(w & p) / len(w)
+
+
+def fit(row: dict, search: str) -> tuple[float, bool]:
+    """How well a price list row suits a takeoff line, best first when sorted high to low.
+
+    A row saved with `matches` was chosen by a person for those search phrases, so it prices
+    exactly those lines and no others, whatever the shop calls the product."""
+    chosen = [m.strip().lower() for m in (row.get("matches") or "").split(";") if m.strip()]
+    if chosen:
+        return (1.0, True) if search.strip().lower() in chosen else (0.0, True)
+    return score(search, row["product"]), False
 
 
 def read(path: Path) -> list[dict]:
@@ -92,7 +105,7 @@ def cmd_add(args) -> None:
     rows = read(path)
     row = {"product": args.product, "item_number": args.item_number or "", "unit": args.unit,
            "pack_size": args.pack_size, "price_inc_gst": f"{float(args.price):.2f}", "supplier": args.supplier,
-           "url": args.url or "", "checked_on": args.checked_on or date.today().strftime("%d/%m/%Y"), "notes": args.notes or ""}
+           "url": args.url or "", "checked_on": args.checked_on or date.today().strftime("%d/%m/%Y"), "notes": args.notes or "", "matches": args.matches or ""}
     # Replace an earlier price for the same product and supplier.
     rows = [r for r in rows if not (r["product"].lower() == row["product"].lower() and r["supplier"].lower() == row["supplier"].lower())]
     rows.append(row)
@@ -134,7 +147,10 @@ def cmd_match(args) -> None:
     lines, to_look_up = [], []
     for it in items:
         want = f"{it.get('search', '')} {it.get('spec', '')}" if args.use_spec else it.get("search", "")
-        ranked = sorted(((score(want, r["product"]), r) for r in prices), key=lambda x: -x[0])
+        ranked = [(fit(r, want), r) for r in prices]
+        if args.use_spec:  # a chosen product is saved against the search phrase alone
+            ranked = [(max(f, fit(r, it.get("search", ""))) if f[1] else f, r) for f, r in ranked]
+        ranked = [(f[0], r) for f, r in sorted(ranked, key=lambda x: x[0], reverse=True)]
         best_score, best = ranked[0] if ranked else (0.0, None)
         base = {"item": it["item"], "quantity": it["quantity"], "takeoff_unit": it["unit"], "search": it.get("search", "")}
         fresh = [(s, r) for s, r in ranked if s >= args.min_score and (age_days(r["checked_on"]) is None or age_days(r["checked_on"]) <= args.max_age)]
@@ -209,6 +225,7 @@ def main() -> None:
     p.add_argument("--price", required=True, help="inc GST"); p.add_argument("--supplier", required=True)
     p.add_argument("--pack-size", default="1", help="takeoff units per priced item, e.g. 500 screws per box (read off the product name when left at 1)")
     p.add_argument("--item-number"); p.add_argument("--url"); p.add_argument("--checked-on"); p.add_argument("--notes")
+    p.add_argument("--matches", help="the takeoff search phrase(s) this product was chosen for, separated by ; (then it prices only those lines)")
     p.add_argument("--for-item", help="the takeoff item this product is for (for the materials log)")
     p = sub.add_parser("match"); p.add_argument("takeoff"); p.add_argument("--prices", required=True)
     p.add_argument("--out"); p.add_argument("--min-score", type=float, default=0.6)

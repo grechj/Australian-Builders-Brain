@@ -3,6 +3,15 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.16.0 (2026-12-25)
+
+- **House plans to an estimate** (`plans` skill, `/plan`): Claude reads a plan (PDF, scan or photo) into `plan.yaml`, and `tools/plan_estimate.py` turns it into a materials estimate with an offline page. Click a room to change its floor, lining, tiles, paint, ceiling, cornice or skirting, switch the cladding, roof, framing or insulation, edit prices, and the total follows. Changes save to a file the tool reads back.
+- Every room size is marked as read off the drawing, scaled or assumed, and the tool warns when rooms overlap, don't add up to the outline, or don't match the stated floor area.
+- Handles additions: new walls only where they're new, altered rooms in the old house, raked ceilings, and roofs that run past the walls.
+- Fixed: a pipe or gutter in your price list could be used to price its fittings or brackets. You can also tie a product to the line you chose it for (`price_list.py add --matches`).
+- An estimate with unpriced materials says so, and won't claim a swap is cheaper when one side has no price.
+- Rates and choices are in `tools/plan_materials.yaml`; no prices are included.
+
 ## 0.15.1 (2026-10-21)
 
 - Every link into the NCC now lands. 2,305 links pointed at anchors that didn't exist: clauses a state adds or replaces in NCC 2025 had no anchor (369 added), NCC 2022 state-only clauses were anchored `nsw_9_4_3` while links used `9_4_3` (396 now answer to both), and 70 links pointed at Part variations or tables the conversion can't anchor (they now point at the page). `tools/ncc_anchor_repair.py` does this as the last step of both ingests; the state pages are regenerated.

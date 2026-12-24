@@ -40,6 +40,8 @@ jobs:
         run: python tools/test_profile.py
       - name: Materials takeoff (hand-checked)
         run: python tools/test_takeoff.py
+      - name: Plan estimates (hand-checked, and the page agrees with the tool)
+        run: python tools/test_plan.py
       - name: Finance exports, BAS and TPAR (hand-checked)
         run: python tools/test_finance.py
       - name: Projects, tags and the inbox

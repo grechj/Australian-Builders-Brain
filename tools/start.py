@@ -325,7 +325,7 @@ def cards(folder: Path, trade: str | None) -> dict:
     state = (prof.get("settings") or {}).get("state") or None
     p = trade_profile.resolve_profile(trade, state)
     data = yaml.safe_load((ROOT / "tools" / "start_cards.yaml").read_text())
-    order = ["projects", "estimating", "materials", "contracts", "variations", "claims", "notices", "site", "safety",
+    order = ["projects", "estimating", "plans", "materials", "contracts", "variations", "claims", "notices", "site", "safety",
              "handover", "financials", "accounts", "ncc"]
     skills = set(p["skills"]) | {"projects", "accounts", "ncc"}
     out = []

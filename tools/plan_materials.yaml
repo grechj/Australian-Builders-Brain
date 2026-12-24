@@ -1,0 +1,164 @@
+# What a plan estimate can choose between, room by room and for the whole house
+# (tools/plan_estimate.py and its page read this; add an option here and both
+# pick it up). No prices: those come from the user's own price list.
+#
+# materials: something you buy. `unit` is what quantities are counted in and
+#   `pack` is how many of those units one priced item usually holds (check the
+#   label; a matched product's own pack size wins).
+# surfaces: what each room is finished with. `measure` is the quantity it is
+#   worked from. An option `uses` materials: [amount per m² or metre, waste %].
+# The plasterboard, tiling and painting rates are the materials_takeoff
+# defaults (brain/references/computations/materials.py); tools/test_plan.py
+# fails if they drift apart. The rest are rules of thumb.
+
+materials:
+  tile_600x300: { item: Tiles 600x300, spec: 600x300 mm tile, unit: m², pack: 1.44, search: tile 600x300 }
+  tile_600x600: { item: Tiles 600x600, spec: 600x600 mm tile, unit: m², pack: 1.44, search: tile 600x600 }
+  tile_300x300: { item: Tiles 300x300, spec: 300x300 mm tile, unit: m², pack: 0.99, search: tile 300x300 }
+  tile_adhesive: { item: Tile adhesive, spec: 20 kg bags, unit: kg, pack: 20, search: tile adhesive 20kg }
+  tile_grout: { item: Tile grout, spec: 5 kg bags, unit: kg, pack: 5, search: tile grout 5kg }
+  membrane: { item: Waterproofing membrane, spec: "liquid membrane, 2 coats", unit: litres, pack: 15, search: waterproofing membrane 15L }
+  carpet: { item: Carpet, spec: priced per m², unit: m², pack: 1, search: carpet }
+  underlay: { item: Carpet underlay, spec: priced per m², unit: m², pack: 1, search: carpet underlay }
+  hybrid_plank: { item: Hybrid flooring, spec: click-lock planks, unit: m², pack: 1, search: hybrid flooring }
+  engineered_timber: { item: Engineered timber flooring, spec: prefinished boards, unit: m², pack: 1, search: engineered timber flooring }
+  sheet_vinyl: { item: Sheet vinyl, spec: priced per m², unit: m², pack: 1, search: sheet vinyl flooring }
+  board_10: { item: Plasterboard 10 mm, spec: "10 mm standard, 2.4 x 1.2 m", unit: m², pack: 2.88, search: plasterboard 10mm }
+  board_13: { item: Plasterboard 13 mm, spec: "13 mm standard, 2.4 x 1.2 m", unit: m², pack: 2.88, search: plasterboard 13mm }
+  board_wr: { item: Water-resistant plasterboard, spec: "10 mm water resistant, 2.4 x 1.2 m", unit: m², pack: 2.88, search: plasterboard water resistant 10mm }
+  board_fc: { item: Fibre-cement wet area sheet, spec: "6 mm, 2.4 x 1.2 m", unit: m², pack: 2.88, search: fibre cement wet area lining 6mm }
+  board_screws: { item: Lining screws, spec: to suit the board and framing, unit: screws, pack: 1000, search: plasterboard screws }
+  jointing_compound: { item: Jointing compound, spec: base and topping, unit: kg, pack: 20, search: jointing compound 20kg }
+  joint_tape: { item: Paper joint tape, spec: 75 m rolls, unit: metres, pack: 75, search: paper joint tape 75m }
+  cornice: { item: Cornice, spec: "90 mm cove, 4.8 m lengths", unit: metres, pack: 4.8, search: cove cornice 90mm 4.8m }
+  skirting_mdf: { item: MDF skirting, spec: "primed, 5.4 m lengths", unit: metres, pack: 5.4, search: skirting mdf primed 5.4m }
+  skirting_pine: { item: Pine skirting, spec: "primed pine, 5.4 m lengths", unit: metres, pack: 5.4, search: skirting pine primed 5.4m }
+  wall_paint: { item: Wall paint, spec: low-sheen acrylic, unit: litres, pack: 10, search: low sheen acrylic interior paint 10L }
+  wall_paint_washable: { item: Washable wall paint, spec: washable low-sheen or satin, unit: litres, pack: 10, search: washable interior paint 10L }
+  ceiling_paint: { item: Ceiling paint, spec: flat acrylic, unit: litres, pack: 10, search: ceiling paint flat 10L }
+  bricks: { item: Face bricks, spec: 230x110x76 mm, unit: bricks, pack: 1, search: face bricks 230x110x76mm }
+  batts_ceiling_r4: { item: Ceiling batts R4.0, spec: R4.0 ceiling, unit: m², pack: 1, search: ceiling batts R4.0 }
+  batts_ceiling_r5: { item: Ceiling batts R5.0, spec: R5.0 ceiling, unit: m², pack: 1, search: ceiling batts R5.0 }
+  batts_ceiling_r6: { item: Ceiling batts R6.0, spec: R6.0 ceiling, unit: m², pack: 1, search: ceiling batts R6.0 }
+  batts_wall_r2: { item: Wall batts R2.0, spec: R2.0 wall, unit: m², pack: 1, search: wall batts R2.0 }
+  batts_wall_r25: { item: Wall batts R2.5, spec: R2.5 wall, unit: m², pack: 1, search: wall batts R2.5 }
+  batts_wall_r27: { item: Wall batts R2.7, spec: R2.7 wall, unit: m², pack: 1, search: wall batts R2.7 }
+
+surfaces:
+  floor:
+    label: Floor
+    measure: floor
+    options:
+      none: { label: No covering, colour: "#c9c7bf", uses: {} }
+      tile_600x600: { label: Tiles 600x600, colour: "#5b9bb5", uses: { tile_600x600: [1, 10], tile_adhesive: [4, 0], tile_grout: [0.16, 10] } }
+      tile_300x300: { label: Tiles 300x300, colour: "#3f7f9b", uses: { tile_300x300: [1, 10], tile_adhesive: [4, 0], tile_grout: [0.32, 10] } }
+      carpet: { label: Carpet, colour: "#a58bc4", uses: { carpet: [1, 10], underlay: [1, 5] } }
+      hybrid_plank: { label: Hybrid planks, colour: "#d6a35c", uses: { hybrid_plank: [1, 10] } }
+      engineered_timber: { label: Engineered timber, colour: "#b87333", uses: { engineered_timber: [1, 10] } }
+      sheet_vinyl: { label: Sheet vinyl, colour: "#7fae7a", uses: { sheet_vinyl: [1, 10] } }
+  wall_lining:
+    label: Wall lining
+    measure: walls
+    options:
+      none: { label: None, colour: "#c9c7bf", uses: {} }
+      board_10: { label: Plasterboard 10 mm, colour: "#d9b36c", uses: { board_10: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0] } }
+      board_13: { label: Plasterboard 13 mm, colour: "#b87333", uses: { board_13: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0] } }
+      board_wr: { label: Water-resistant plasterboard, colour: "#7fae7a", uses: { board_wr: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0] } }
+      board_fc: { label: Fibre-cement sheet, colour: "#5b9bb5", uses: { board_fc: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0] } }
+  wall_tiles:
+    label: Wall tiles
+    measure: tiled
+    options:
+      none: { label: No wall tiles, colour: "#c9c7bf", uses: {} }
+      tile_600x300: { label: Tiles 600x300, colour: "#5b9bb5", uses: { tile_600x300: [1, 10], tile_adhesive: [4, 0], tile_grout: [0.24, 10] } }
+      tile_300x300: { label: Tiles 300x300, colour: "#3f7f9b", uses: { tile_300x300: [1, 10], tile_adhesive: [4, 0], tile_grout: [0.32, 10] } }
+  wall_finish:
+    label: Wall paint (above and beside tiles)
+    measure: painted
+    options:
+      none: { label: No paint, colour: "#c9c7bf", uses: {} }
+      wall_paint: { label: Low-sheen acrylic, colour: "#d6a35c", uses: { wall_paint: [0.125, 10] } }
+      wall_paint_washable: { label: Washable acrylic, colour: "#7fae7a", uses: { wall_paint_washable: [0.125, 10] } }
+  waterproofing:
+    label: Waterproofing
+    measure: wet
+    options:
+      none: { label: None, colour: "#c9c7bf", uses: {} }
+      membrane: { label: Liquid membrane, colour: "#3f7f9b", uses: { membrane: [1.5, 0] } }
+  ceiling:
+    label: Ceiling
+    measure: ceiling
+    options:
+      none: { label: None, colour: "#c9c7bf", uses: {} }
+      board_10: { label: "10 mm plasterboard, painted", colour: "#d9b36c", uses: { board_10: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0], ceiling_paint: [0.125, 10] } }
+      board_13: { label: "13 mm plasterboard, painted", colour: "#b87333", uses: { board_13: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0], ceiling_paint: [0.125, 10] } }
+      board_wr: { label: "Water-resistant plasterboard, painted", colour: "#7fae7a", uses: { board_wr: [1, 10], board_screws: [14, 0], jointing_compound: [0.6, 0], joint_tape: [1.4, 0], ceiling_paint: [0.125, 10] } }
+  cornice:
+    label: Cornice
+    measure: perimeter
+    options:
+      none: { label: Square set or none, colour: "#c9c7bf", uses: {} }
+      cornice: { label: 90 mm cove, colour: "#d9b36c", uses: { cornice: [1, 10] } }
+  skirting:
+    label: Skirting
+    measure: skirting
+    options:
+      none: { label: None, colour: "#c9c7bf", uses: {} }
+      skirting_mdf: { label: MDF, colour: "#d9b36c", uses: { skirting_mdf: [1, 10] } }
+      skirting_pine: { label: Pine, colour: "#b87333", uses: { skirting_pine: [1, 10] } }
+
+# Whole-house choices. `takeoff` runs a materials_takeoff job on the building's
+# measurements; `uses` works from `measure` like a room surface.
+house:
+  cladding:
+    label: Outside walls
+    default: board
+    options:
+      none: { label: Not included }
+      board: { label: Weatherboard, takeoff: { type: cladding, cladding_type: board } }
+      sheet: { label: Fibre-cement sheet, takeoff: { type: cladding, cladding_type: sheet } }
+      brick: { label: Brick veneer (bricks only), measure: outside_walls, uses: { bricks: [48.5, 5] } }
+  roof:
+    label: Roof
+    default: sheet
+    options:
+      none: { label: Not included }
+      sheet: { label: Steel sheet, takeoff: { type: roofing, material: sheet } }
+      tile: { label: Concrete tile, takeoff: { type: roofing, material: tile } }
+  internal_walls:
+    label: Inside wall framing
+    default: pine_90
+    options:
+      none: { label: Not included }
+      pine_90: { label: 90x35 pine at 450, takeoff: { type: stud_wall, stud_size: 90x35 MGP10 pine, stud_spacing_mm: 450 } }
+      pine_90_600: { label: 90x35 pine at 600, takeoff: { type: stud_wall, stud_size: 90x35 MGP10 pine, stud_spacing_mm: 600 } }
+      pine_70: { label: 70x35 pine at 450, takeoff: { type: stud_wall, stud_size: 70x35 MGP10 pine, stud_spacing_mm: 450 } }
+  ceiling_insulation:
+    label: Ceiling insulation
+    default: r5
+    options:
+      none: { label: Not included }
+      r4: { label: R4.0 batts, measure: insulated_ceiling, uses: { batts_ceiling_r4: [1, 5] } }
+      r5: { label: R5.0 batts, measure: insulated_ceiling, uses: { batts_ceiling_r5: [1, 5] } }
+      r6: { label: R6.0 batts, measure: insulated_ceiling, uses: { batts_ceiling_r6: [1, 5] } }
+  wall_insulation:
+    label: Outside wall insulation
+    default: r25
+    options:
+      none: { label: Not included }
+      r2: { label: R2.0 batts, measure: outside_walls, uses: { batts_wall_r2: [1, 5] } }
+      r25: { label: R2.5 batts, measure: outside_walls, uses: { batts_wall_r25: [1, 5] } }
+      r27: { label: R2.7 batts, measure: outside_walls, uses: { batts_wall_r27: [1, 5] } }
+
+# Starting finishes by room type, until the plan's finishes schedule says otherwise.
+room_types:
+  bedroom: { floor: carpet, wall_lining: board_10, wall_finish: wall_paint, ceiling: board_10, cornice: cornice, skirting: skirting_mdf }
+  living: { floor: hybrid_plank, wall_lining: board_10, wall_finish: wall_paint, ceiling: board_10, cornice: cornice, skirting: skirting_mdf }
+  kitchen: { floor: hybrid_plank, wall_lining: board_10, wall_finish: wall_paint_washable, ceiling: board_10, cornice: cornice, skirting: skirting_mdf }
+  hall: { floor: hybrid_plank, wall_lining: board_10, wall_finish: wall_paint, ceiling: board_10, cornice: cornice, skirting: skirting_mdf }
+  bathroom: { floor: tile_300x300, wall_lining: board_wr, wall_tiles: tile_600x300, wall_finish: wall_paint_washable, waterproofing: membrane, ceiling: board_wr, cornice: cornice }
+  toilet: { floor: tile_300x300, wall_lining: board_wr, wall_finish: wall_paint_washable, waterproofing: membrane, ceiling: board_wr, cornice: cornice }
+  laundry: { floor: tile_300x300, wall_lining: board_wr, wall_finish: wall_paint_washable, waterproofing: membrane, ceiling: board_wr, cornice: cornice }
+  storage: { floor: hybrid_plank, wall_lining: board_10, wall_finish: wall_paint, ceiling: board_10, cornice: cornice, skirting: skirting_mdf }
+  garage: { wall_lining: board_10, wall_finish: wall_paint, ceiling: board_10, cornice: cornice }
+  outdoor: {}

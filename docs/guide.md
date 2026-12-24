@@ -111,6 +111,27 @@ with no prices. Matching uses it to:
 python3 tools/catalogue.py mix 23 --option 4:89 --option 10:199 --option 15:279
 ```
 
+## Estimating from a house plan (plans skill)
+
+Give Claude a plan (PDF, scan or photo). It writes the rooms, doors, windows
+and building size into `plan.yaml`, marks each size as read, scaled or
+assumed, and checks that the rooms add up to the outline. Then:
+
+```bash
+python3 tools/plan_estimate.py estimate examples/plan_example.yaml --prices examples/plan_prices_example.csv --max-age 9999 --out out/plan
+```
+
+(The example's prices are made up. Yours come from your own price list.)
+
+Open `out/plan/estimate.html`: click a room to change its floor, walls,
+tiles, paint or ceiling, switch the cladding or roof, or type a price, and
+the total follows. **Save changes** downloads `plan_edits.json`, which
+`--edits` puts back into the estimate. The choices live in
+[`tools/plan_materials.yaml`](../tools/plan_materials.yaml).
+
+It covers materials only. Slabs, footings, outside wall frames, lintels and
+roof trusses come from the engineer or truss maker.
+
 ## Learning from use
 
 The brain gets better the more it's used, without collecting anything
@@ -222,6 +243,7 @@ python3 tools/dashboard.py examples/projects_example.yaml --as-at 31/10/2026 --o
 | `projects` | project register, tags and folders; inbox for invoices, payment screenshots, dockets and photos, read, checked and filed per job | **working** |
 | `accounts` | job ledger, account mapping, Xero / MYOB / QuickBooks import files, drafts through the user's own connector, BAS GST labels, TPAR, CSV extracts and project dashboard | **working** (import formats: Xero checked against Xero's help, MYOB and QuickBooks draft) |
 | `materials` | materials list and rough order of magnitude price for 14 kinds of job, priced per user from their own price list and Bunnings lookups (official API optional), with pack sizes and pack mixes from the product catalogue; material guides; learning from use | **working** (optional API client untested against live) |
+| `plans` | house plan (PDF or photo) to a materials estimate on an editable page: rooms, finishes, cladding, roof, inside framing, insulation, wiring and plumbing rough-in | **new**: tried on one real set (a two-storey addition); check what it reads against yours |
 | `ncc` | NCC 2025 and NCC 2022 lookups with clause citations, filtered by trade, state and edition; plain-English code guides with every figure pinned to the code | **working** |
 
 Knowledge work still to do: verify and

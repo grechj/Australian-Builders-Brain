@@ -26,6 +26,13 @@ skills:
     - What materials do I need for this job?
     - Which screws won't rust out near the coast?
     - What products have I been using most?
+  plans:
+    title: House plans
+    does: Reads a house plan into a materials estimate you can see, change and re-price.
+    say:
+    - Estimate the materials from this plan
+    - What does it cost if we tile the living area instead?
+    - Check this plan against the building code
   contracts:
     title: Contracts and setup
     does: 'Sets a job up after it''s signed: summary, scope, subcontracts, pre-start checklist.'

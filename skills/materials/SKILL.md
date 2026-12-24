@@ -135,8 +135,15 @@ Then save every price to **their** list, so the next job needs fewer lookups:
 ```bash
 python3 $ABB/tools/price_list.py add my_prices.csv --product "<product name as shown>" --unit <length|sheet|bag|box|tin|each|metre> \
     --pack-size <takeoff units per item> --price <inc GST> --supplier "Bunnings <store>" \
-    --item-number <I/N if shown> --url <page> --checked-on <DD/MM/YYYY>
+    --item-number <I/N if shown> --url <page> --checked-on <DD/MM/YYYY> --matches "<the line's search phrase>"
 ```
+
+`--matches` ties the product to the line it was chosen for (the line's
+`search`, without `site:bunnings.com.au`; separate several with `;`). Use it
+whenever you or the user picked the product, since shop names often don't
+match the takeoff's wording. That product then prices only those lines.
+Check the board's effective cover, pack size and coverage in the maker's
+guide, not only the shop's page: they sometimes disagree.
 
 Re-run `match` until the remaining unpriced lines are the ones that should
 be (ready-mix concrete, items to quote separately).
