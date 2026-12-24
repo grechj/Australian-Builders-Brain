@@ -261,15 +261,7 @@ Builders who check a draft page against the source can add themselves to its
 
 ## Install in detail
 
-**Easiest: the Claude desktop app, no terminal.** You need a Claude Pro or Max plan.
-
-1. Install the [Claude desktop app](https://claude.ai/download) and sign in.
-2. Go to **Customize → Plugins → Add → Add marketplace** and enter `grechj/Australian-Builders-Brain`.
-3. Add **Australian Builder's Brain** from that marketplace. Turn on **Sync automatically** so you get updates.
-4. Make a folder called `Jobs` (in Documents, or in Dropbox, Google Drive or OneDrive so you can drop in photos from your phone).
-5. Open **Cowork** (or the **Code** tab) on that folder and say **"set me up"**.
-
-The same steps work on [claude.ai](https://claude.ai/customize/plugins); the plugin then follows your account into the desktop app and Claude Code. In a plain chat the skills still answer questions and write documents, but the jobs folder, inbox, home page and dashboard need Cowork or the Code tab, which can work in a folder on your computer.
+**Most people:** follow [Get started](../README.md#get-started-5-minutes-no-terminal) in the README. It needs no terminal. In a plain chat the skills still answer questions and write documents, but the jobs folder, inbox, home page and dashboard need Cowork or the Code tab, which can work in a folder on your computer.
 
 **Claude Code in a terminal:**
 
@@ -278,10 +270,18 @@ claude plugin install australian-builders-brain --marketplace grechj/Australian-
 ```
 
 The first time a session starts, the plugin sets up its own Python
-environment (Python 3.9 or later must be installed). Nothing else to install.
+environment (Python 3.9 or later must be installed). If that fails, it says why at the start
+of the session. To run set-up by hand and see the reason:
+`bash hooks/setup_python.sh <data folder>`.
 
 **Any other agent:** clone the repo and point the agent at `AGENTS.md`. In a
 clone, install the tools' dependencies with `python3 -m pip install -r requirements.txt`.
+
+**For a crew or a business:** each person installs it the same way and uses
+their own Claude account. Share one jobs folder through Dropbox, Google Drive
+or OneDrive, but let one person at a time do the filing, because two people
+saving the same job at once can overwrite each other.
+
 ## Disclaimer
 
 The documents this produces are drafts. They are not legal advice. Check

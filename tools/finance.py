@@ -29,6 +29,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -36,6 +37,14 @@ from decimal import Decimal
 from pathlib import Path
 
 import yaml
+
+
+def save_text(path: Path, text: str) -> None:
+    """Replace a file in one step, so a crash or a full disk can't leave half a ledger."""
+    path = path.resolve()  # keep a linked file linked
+    part = path.with_name(f".{path.name}.part")
+    part.write_text(text)
+    os.replace(part, path)
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))

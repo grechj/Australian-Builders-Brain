@@ -1,6 +1,6 @@
 ---
 name: projects
-description: Set up and run an Australian builder's or trade's jobs as projects, and take in their paperwork. Keeps the project register (job numbers, names, tags, status) and a standard folder per job, and works through the inbox of screenshots, photos and PDFs (supplier and subbie invoices, bank payment screenshots, remittances, delivery dockets, timesheets, payment claims), matching each to its project, reading it, checking it and filing it. Use when someone starts a new job, asks what jobs they have, wants to tag or label a job, sends or drops in an invoice, receipt, bill, screenshot, photo or PDF for a job, says "add this to the Banksia job", "I paid this", "here's the docket", or asks what's waiting in the inbox.
+description: 'Jobs and their paperwork. Use to start a new job, list or tag jobs, or file an invoice, receipt, bill, docket, timesheet, bank screenshot or photo: "add this to the Smith job", "I paid this", "what''s in my inbox". Reads it, checks the figures and files it.'
 ---
 
 # Projects
@@ -11,25 +11,21 @@ they say yes.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's jobs folder (the current working directory,
-where `projects.yaml` lives). Never write into the brain's folder: an
-installed plugin's folder is replaced on every update.
+where `projects.yaml` lives).
 
 - Tool: `tools/projects.py` (new, list, tag, inbox, match, add, pay, file)
 - Knowledge: `brain/contracts/accounts_and_tax.md` (tax invoices, GST, coding), `brain/contracts/security_of_payment.md` (payment claims)
 - Examples: `examples/projects_example.yaml`, `examples/inbox/` (a sample invoice PDF and a bank screenshot), `examples/inbox_entry_example.json` (what you read off the invoice)
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## The layout
 

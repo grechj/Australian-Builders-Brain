@@ -48,6 +48,8 @@ jobs:
         run: python tools/test_projects.py
       - name: First-run setup and home page
         run: python tools/test_start.py
+      - name: A new install (set-up that fails says so, quiet elsewhere, skill list fits, the zip works)
+        run: python tools/test_install.py --zip
       - name: Plain-English guides (found, and every figure pinned to the NCC)
         run: python tools/test_guides.py
       - name: NCC anchors (every link lands on a clause)

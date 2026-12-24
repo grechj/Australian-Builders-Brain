@@ -153,7 +153,8 @@ def _set_sharing(folder: Path, **values) -> None:
     head = "".join(line + "\n" for line in text.splitlines() if line.startswith("#"))
     prof = yaml.safe_load(text) or {}
     prof.setdefault("sharing", {}).update(values)
-    p.write_text(head + yaml.safe_dump(prof, sort_keys=False, allow_unicode=True))
+    from finance import save_text
+    save_text(p, head + yaml.safe_dump(prof, sort_keys=False, allow_unicode=True))
 
 
 def status(log: Path, today: date | None = None) -> dict:

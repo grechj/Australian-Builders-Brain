@@ -1,6 +1,6 @@
 ---
 name: claims
-description: Prepare progress claims, security of payment claims and invoices, and track payments, for Australian builders and trades. Produces the Progress Claim Invoice and Progress Claim Calculator, SOPA Payment Claims and Payment Schedules, a simple trade Tax Invoice, works out retention, assembles the claim support pack, and keeps the Payment Tracking Register, Subbie Payment Schedule and Retention Release Tracker up to date. Use when someone mentions a progress claim, stage payment, invoicing the client, frame or lock-up claim, deposit invoice, retention, a client not paying, or paying or receiving subcontractor claims.
+description: 'Progress claims, tax invoices and getting paid. Use for a stage or deposit claim, invoicing a client, a client who hasn''t paid, security of payment (SOPA) claims and schedules, retention, or a subbie''s claim. Works out the claim, fills the documents and tracks payments.'
 ---
 
 # Claims
@@ -10,16 +10,13 @@ that stops disputes, and keep track of what is owed both ways.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/progress_payments.md` (read it first), `brain/contracts/variations.md`, `brain/states/overview.md`
 - Maths: `brain/computations/progress_claim.md`, `ex_gst.md`, `gst.md`
@@ -27,11 +24,9 @@ brain's folder: an installed plugin's folder is replaced on every update.
 - Security of payment, state by state: `brain/contracts/security_of_payment.md` (draft: confirm time limits with the regulator)
 - Examples: `examples/claim_003_spec.yaml` (invoice), `examples/claim_003_calculator_spec.yaml` (calculator)
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
-
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 
@@ -41,11 +36,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## Pick the job
 

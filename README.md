@@ -4,18 +4,32 @@
 
 ![The home page: your jobs, what's in the inbox and what to ask](docs/images/home.png)
 
-## What it does
+## What you can ask it
 
-- **Jobs and paperwork.** A folder for each job. Drop in invoices, receipts, dockets and photos, and it reads them, checks the numbers and files them.
-- **Documents in a sentence.** 64 ready-made templates: quotes, variations, progress claims, payment claims and schedules, delay and breach notices, SWMS, site diary, handover and more.
-- **Money.** Job profit and margin, cash in and out, costs against budget, and import files for Xero, MYOB or QuickBooks. BAS and TPAR figures too.
-- **The building code, in plain English.** Ask "how high does my deck balustrade need to be?" and get a straight answer with the clause, for NCC 2025 and 2022, filtered to your trade and state. Plain-English guides cover decks and stairs, wet areas, termites, bushfire, energy, smoke alarms, ceiling heights and footings, and every figure in them is checked against the code text itself.
-- **Know your materials.** Guides written for the trade: which treated pine goes where (H3, H4 or H5), screws that won't rust out near the coast, which plasterboard for which room, ordering concrete, membranes, insulation, wall wraps and paint.
-- **Materials lists and prices.** Tell it the job (deck, fence, slab, wall, cladding, retaining wall, pergola, roof, insulation and more) and it works out what to buy. It prices the list from your own price list or Bunnings product pages, reads pack sizes off the product, and buys the cheapest mix of tins or boxes.
-- **House plans to a priced materials list.** Hand it a plan and it reads the rooms, windows and doors, then gives you a page where you click a room, swap the materials and watch the price change.
-- **Licences, ABNs and insurance checked.** It checks your ABN and licence on the public registers when you set up, and a subbie's or supplier's when they start or their first invoice comes in. It warns you a month before your insurance runs out.
-- **Gets smarter as you use it.** It learns which products you actually use and spots when you switch, and you can choose to share an anonymous summary (no prices, jobs or clients) to help improve it for everyone.
-- **Made for your trade.** Builders see everything; a sparky, plumber or tiler sees what matters to them.
+You don't need to learn anything or use the right words. Say it the way you'd
+say it to someone in the office.
+
+| When | Say something like | You get |
+|---|---|---|
+| **Pricing** | "Quote a 6 x 4 m merbau deck" | A quote, with your margin worked out |
+| | "What materials do I need for a 30 m² slab?" | A shopping list and a rough cost |
+| | "Estimate the materials from this house plan" | A page where you swap materials and see the price move |
+| **Won the job** | "I've just signed the Smith job: set it up" | Contract summary, scope, subcontracts, pre-start checklist |
+| **On site** | "Sparky and chippie on today, rain this arvo" | Today's site diary |
+| | "SWMS for roof work" | A safe work method statement to check and sign |
+| | "Hit rock in the footings: $1,200 labour, 2 days" | A priced variation, ready to sign |
+| | "Rain held us up three days last week" | A delay letter with the new finish date |
+| | "How high does a deck balustrade have to be?" | A plain answer, with the building code clause for your state |
+| **Getting paid** | "Do the frame stage claim" | The claim and its invoice |
+| | "The client hasn't paid claim 3" | Your options under your state's payment laws |
+| **Paperwork** | Drop an invoice or receipt in the inbox folder | Read, checked and filed against the job |
+| | "Get this month's bills into Xero" | An import file, or drafts for you to approve (MYOB and QuickBooks too) |
+| | "How are my jobs going?" | Profit, cash and costs for every job |
+| **Finishing up** | "List the defects from today's walk-through" | Defects list, completion notice, warranties, final account |
+
+It shows only what suits your trade (22 trades, plus builder) and your state.
+You can also type `/` to pick a shortcut, such as `quote`, `plan`, `variation`,
+`claim`, `invoice`, `inbox` or `today`.
 
 ## Get started (5 minutes, no terminal)
 
@@ -25,7 +39,7 @@ You need a Claude Pro or Max plan and the [Claude desktop app](https://claude.ai
 2. Enter `grechj/Australian-Builders-Brain` and press **Sync**. On the **Discover** tab, find **Australian Builder's Brain** and click **Add**. Turn on **Sync automatically** to get updates.
 3. In the desktop app, open **Cowork**, then **Projects → +**. Choose **Start from scratch** and call it `Jobs` (or **Use an existing folder**, for example one in Dropbox, Google Drive or OneDrive so you can add photos from your phone).
 4. Click the project to start a session. The brain says hello and offers to set you up.
-5. Say **"set me up"**. It asks your trade, state and business details, walks you through a practice job and shows you what to ask.
+5. Say **"set me up"**. It asks your trade, state and business details, walks you through a practice job and shows you what to ask. The first session can take a little longer to start while it gets its tools ready.
 
 If adding the marketplace fails in the desktop app, do step 1 and 2 on claude.ai in a browser; the plugin then appears in the desktop app too. No luck either way? Download **australian-builders-brain.zip** from the [latest release](https://github.com/grechj/Australian-Builders-Brain/releases/latest) and use **Add → Upload plugin** instead (re-upload a new zip to update).
 
@@ -36,15 +50,6 @@ Using Claude Code in a terminal? `claude plugin install australian-builders-brai
 A dashboard for every job: profit, margin, cash, costs against budget, time on site, and every document.
 
 ![A job's dashboard](docs/images/dashboard.png)
-
-Things to try once you're set up:
-
-- *"What's the balustrade height on a deck 1.5 m off the ground in the ACT?"*
-- *"Which treated pine do I need for retaining wall posts?"*
-- *"Materials for a 6 m sleeper retaining wall, 800 mm high"*
-- *"Estimate the materials from this house plan"*
-- *"Check this subbie's licence and ABN"*
-- *"What products have I been using most?"*
 
 Documents come out filled in from one sentence, with the money worked out and checked:
 
@@ -67,9 +72,18 @@ Documents come out filled in from one sentence, with the money worked out and ch
 
 The details are in [PRIVACY.md](PRIVACY.md).
 
-## Shortcuts
+## If something goes wrong
 
-Type `/` in Claude to see them: `job`, `inbox`, `quote`, `variation`, `claim`, `invoice`, `dashboard`, `home`, `today` and `help` (each starts `australian-builders-brain:`).
+| What you see | What to do |
+|---|---|
+| It doesn't say hello | Say **"set me up"**. If Claude doesn't know what you mean, check the plugin is switched on in **Customize → Plugins**. |
+| It says Python isn't installed, or is too old | Install it from [python.org/downloads](https://www.python.org/downloads/), then start a new session. |
+| It says the document tools couldn't be downloaded | Check your internet, then start a new session. Some work networks block the download: try your phone's hotspot. |
+| It can't find your jobs | Open the same project or folder you set up in. |
+| You're on Windows | Use **Cowork**. The Code tab on Windows hasn't been tested. |
+| Something looks wrong in a document | Tell it what's wrong and it'll fix it. Always check before you send. |
+
+Still stuck? [Tell us what happened](https://github.com/grechj/Australian-Builders-Brain/issues) (leave out client names and prices).
 
 ## Learn more
 

@@ -1,6 +1,6 @@
 ---
 name: ncc
-description: Answer National Construction Code (NCC) questions for Australian builders, tradies and designers with exact clause citations, including state and territory variations. Covers NCC 2025 and NCC 2022 Volumes One, Two and Three and the ABCB Housing Provisions (plus the 2025 Livable Housing Design Standard). Use when someone asks what the code requires, mentions the NCC, BCA, building code, deemed-to-satisfy, a clause number like H2D2 or 10.2.1, or asks about compliance topics such as waterproofing, stairs, balustrades, fire separation, energy efficiency, termite management, framing, footings, ventilation, ceiling heights or plumbing.
+description: 'Building code questions for Australia (NCC, BCA), answered in plain English with the clause and state variations. Use for what the code requires, a clause number like H2D2, or stairs, balustrades, waterproofing, smoke alarms, termites, bushfire, energy, fire separation, ceiling heights, footings, framing, ventilation or plumbing.'
 ---
 
 # NCC
@@ -11,21 +11,17 @@ memory.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 - `brain/ncc/editions.md`: which edition applies, what each volume covers, the citation format
 - `brain/ncc/2025/<volume>/<part>.md`: the code text, one page per Part, each clause under its own heading
@@ -44,11 +40,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## Steps
 

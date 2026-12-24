@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Show how your jobs are going (profit, cash, costs, time)
 argument-hint: "[job, or leave blank for all]"
 ---

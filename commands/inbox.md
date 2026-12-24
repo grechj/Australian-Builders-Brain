@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Read, check and file the invoices, receipts and photos waiting in your inbox
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: estimating
-description: Estimate and quote building jobs for Australian builders and trades. Builds the Trade Based Estimate Workbook, prices it with contingency and markup, compares subcontractor quotes, tests margin sensitivity, logs pre-contract clarifications, and produces the Quote Acceptance Form. Use when someone wants to price a job, do an estimate or take-off, put a quote together, compare subbie or supplier quotes, work out markup or margin, check if a job is worth taking, or get a client to accept a quote.
+description: 'Quotes and estimates. Use to price a job, write a quote, compare subbie or supplier quotes, work out markup or margin, check if a job is worth taking, or get a quote accepted. For materials quantities use materials; for a house plan use plans.'
 ---
 
 # Estimating
@@ -10,27 +10,22 @@ without leaving money or risk on the table.
 
 ## Where things are
 
-The brain (this repository) is at `${CLAUDE_PLUGIN_ROOT}`. If that shows
-literally as `${CLAUDE_PLUGIN_ROOT}`, you are working in a clone instead: the
-brain is the repository root, two levels up from this skill's folder. `$ABB`
-below means the brain's folder: write it out as the real path in every
-command. Paths starting `brain/`, `templates/`, `tools/` and `examples/` are
-inside it.
+`$ABB` below is the brain's folder: `${CLAUDE_PLUGIN_ROOT}` or, if that shows
+literally, the repository root two levels up from this file. Write the real
+path in commands. Paths starting `brain/`, `templates/`, `tools/` or
+`examples/` are inside it. Never write there: updates replace it.
 
 Run commands from the user's own project folder (the current working
-directory), so `my_project.yaml` and `out/` are theirs. Never write into the
-brain's folder: an installed plugin's folder is replaced on every update.
+directory), so `my_project.yaml` and `out/` are theirs.
 
 - Knowledge: `brain/contracts/estimating_and_quoting.md` (read it first), `brain/contracts/variations.md` (PC and provisional sums), `brain/states/overview.md`
 - Maths: `brain/computations/estimate_price.md`, `margin.md`, `gst.md`
 - Templates: `templates/excel/Trade_Based_Estimate_Workbook.xlsx`, `Estimate_to_Quote_Converter_TEMPLATE.xlsx`, `Quote_Comparison_TEMPLATE.xlsx`, `Margin_Sensitivity_Calculator_TEMPLATE.xlsx`, `Pre_Contract_Clarifications_TEMPLATE.xlsx`; `templates/word/Quote_Acceptance_Form_TEMPLATE.docx`, `Trade_Quote_TEMPLATE.docx`
 - Examples: `examples/estimate_spec.yaml`, `examples/quote_acceptance_spec.yaml`
 
-For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it exists (the
-plugin's setup hook creates it). Otherwise, if
-`python3 -c "import docx, openpyxl, yaml"` fails, run
-`python3 -m pip install -r $ABB/requirements.txt` first.
-
+For `python3`, use `${CLAUDE_PLUGIN_DATA}/venv/bin/python` if it runs. If not,
+run `bash $ABB/hooks/setup_python.sh "${CLAUDE_PLUGIN_DATA}"`: it sets Python
+up, or says what's wrong. Pass that on to the user in plain words.
 
 ## Profile: trade and location
 
@@ -40,11 +35,9 @@ Before anything else, know who you're helping and where:
 python3 $ABB/tools/profile.py show --project my_project.yaml      # or: --trade <trade> --state <STATE>
 ```
 
-Ask for the trade and state if the project file doesn't have them
-(`python3 $ABB/tools/profile.py trades` lists every trade; `builder` sees
-everything). Stay within the profile: use the NCC pages, skills, materials
-and suppliers it lists, apply only that state's NCC variations and rules,
-and read the state page for local differences.
+Ask for the trade and state if the project file doesn't have them. Then stay
+within the profile: only the NCC pages, skills, materials and suppliers it
+lists, and only that state's rules (its state page has the local differences).
 
 ## Steps
 

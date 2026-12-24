@@ -1,6 +1,7 @@
 ---
+disable-model-invocation: true
 description: Do the next progress claim (or a payment claim under the Act)
-argument-hint: "[job and stage, e.g. Chapman frame stage]"
+argument-hint: "[job and stage, e.g. Smith job, frame stage]"
 ---
 
 Use the claims skill to prepare this claim: $ARGUMENTS

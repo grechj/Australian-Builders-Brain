@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Write a tax invoice for work done
 argument-hint: "[who to invoice and for what]"
 ---
