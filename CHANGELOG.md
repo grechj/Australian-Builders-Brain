@@ -3,6 +3,15 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.19.2 (2026-12-25)
+
+First try on a real Xero (its Demo Company), and what it turned up. Invoices, bills, supplier credits, job tracking and retention all went in as drafts with the right totals.
+
+- Fixed: sending sales invoices and bills together failed, because Xero wants each type in its own request.
+- Fixed: the example account list used 805 for Retentions Payable, which is Accrued Liabilities in Xero's Australian chart. It's now 807. **If you copied the old list, check `retention_payable` in your `accounts.yaml`.**
+- The Xero preview shows each account's name as well as its number, and the job each line is tagged to. If a job isn't in Xero, it lists the ones that are, so a typo is easy to spot.
+- After sending, you get a link to each draft invoice and bill, and where to find drafts in Xero.
+
 ## 0.19.1 (2026-12-25)
 
 - **Marked as a beta** in the README, the guide, the plugin's description and set-up: expect errors, and changes as it improves.

@@ -83,7 +83,7 @@ originals in the job's `processed/` folder, linked from the ledger.
 **Straight into Xero.** `tools/xero.py` signs in on Xero's own page, previews
 every transaction, skips numbers Xero already has, and creates **drafts only**
 once the user says yes to that preview.[^xero_api] The user approves them in
-Xero. It has been tested on a stand-in, not yet on a real organisation.
+Xero. It has been tried on Xero's Demo Company (AU), not yet on a real business.
 
 **Connectors.** Xero (`mcp.xero.com`), MYOB (`mcp.myob.com`) and QuickBooks
 publish official connectors for Claude. As at 25 December 2026, Xero's and

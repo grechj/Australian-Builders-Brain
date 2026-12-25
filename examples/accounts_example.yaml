@@ -26,7 +26,7 @@ accounts:
   insurance: "433"               # Insurance
   equipment: "710"               # Office Equipment (capital purchases)
   retention_receivable: "625"    # create: Retentions Receivable (current asset)
-  retention_payable: "805"       # create: Retentions Payable (current liability)
+  retention_payable: "807"       # create: Retentions Payable (current liability). Not 805: Xero uses that for Accrued Liabilities
   deposits_held: "806"           # create: Customer Deposits (current liability), if you hold deposits before invoicing
 
 # Bills coded to these roles are reported in the TPAR unless a bill says

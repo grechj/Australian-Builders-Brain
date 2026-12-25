@@ -96,9 +96,9 @@ with every amount, code and job.
    python3 $ABB/tools/xero.py send ledger.yaml --accounts accounts.yaml --only <numbers>
    ```
 
-3. **Show them** the organisation, a table of what would be created (number, contact, date, total inc GST, account, tax), what's already in Xero, and every warning. Fix each problem with them; `xero.py accounts` lists their account codes. This writes to their books, so wait for a clear yes to this preview.
+3. **Show them** the organisation, a table of what would be created (number, contact, date, total inc GST, account number and name, tax), what's already in Xero, and every warning. Fix each problem with them; `xero.py accounts` lists their account codes. This writes to their books, so wait for a clear yes to this preview.
 4. **Send exactly that:** the same command with `--confirm <code from the preview>`. Never use a code they haven't seen the preview for. If the preview changes, ask again.
-5. **Report** what was created, anything that failed, and any `check` note where Xero's total differs. Remind them to approve the drafts in Xero.
+5. **Report** what was created, with each draft's link or where to find it (drafts don't show on Xero's home page), anything that failed, and any `check` note where Xero's total differs. Remind them to approve the drafts in Xero.
 
 **Claude connectors.** Xero's and MYOB's official connectors only read
 (checked 25/12/2026): use them for questions, not to send. If the user has

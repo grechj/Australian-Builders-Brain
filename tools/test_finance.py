@@ -83,7 +83,7 @@ def main() -> None:
         retention = [b for b in bills if b["Description"].startswith("Retention")][0]
         credit = [b for b in bills if b["*InvoiceNumber"] == "HTS-CR-881"][0]
         expect("Xero retention line", (retention["*UnitAmount"], retention["*AccountCode"], retention["*TaxType"]),
-               ("-560.00", "805", "BAS Excluded"))
+               ("-560.00", "807", "BAS Excluded"))
         expect("Xero supplier credit is negative", credit["*UnitAmount"], "-320.00")
 
     _, r = run("payload", *base)
@@ -124,7 +124,7 @@ def main() -> None:
         expect("transactions extract: HS-118 unpaid as at 31/10", txns["HS-118"]["outstanding_inc_gst"], "11760.00")
         lines = list(csv.DictReader((Path(tmp) / "transaction_lines.csv").open(newline="")))
         retention = [l for l in lines if l["role"] == "retention_payable"][0]
-        expect("line extract: retention is balance sheet, coded 805", (retention["kind"], retention["account_code"], retention["ex_gst"]), ("balance_sheet", "805", "-560.00"))
+        expect("line extract: retention is balance sheet, coded 807", (retention["kind"], retention["account_code"], retention["ex_gst"]), ("balance_sheet", "807", "-560.00"))
         mix = {(r["group"], r["category"]): r["average_pct_of_revenue"] for r in csv.DictReader((Path(tmp) / "cost_mix.csv").open(newline=""))}
         expect("cost mix for extensions", mix.get(("extension", "subcontractors")), "36.9")
         imp = list(csv.DictReader((Path(tmp) / "imports" / "xero" / "xero_sales_invoices.csv").open(newline="")))
