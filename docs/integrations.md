@@ -6,7 +6,7 @@ price list.
 
 | Software | Files to import | Drafts straight in | Tested |
 |---|---|---|---|
-| Xero | Yes (CSV) | Yes, `tools/xero.py` | Files checked against Xero's help. Drafts tested on a stand-in, **not yet on a real Xero** |
+| Xero | Yes (CSV) | Yes, `tools/xero.py` | Files checked against Xero's help. Drafts tried on Xero's Demo Company (AU): an invoice, bills, a supplier credit, job tracking and retention. **Not yet tried:** a real business, or credit notes to clients |
 | MYOB AccountRight | Yes (tab-delimited) | No | Format from MYOB's help, not yet imported for real |
 | MYOB Business | No invoice import in MYOB: use the plain CSV | No | |
 | QuickBooks Online | Yes (CSV) | Only through a Claude connector that can create them | Draft format: check it against QuickBooks' sample file |
@@ -37,7 +37,7 @@ You need Python 3.9 or later, and a Xero login that can add invoices and bills.
 2. Go to [developer.xero.com/app/manage](https://developer.xero.com/app/manage), sign in and add a new app. Choose the mobile or desktop type (PKCE). Xero's [Starter plan](https://developer.xero.com/pricing) is free for up to five connections.
 3. Set the redirect URI to exactly `http://localhost:8765/callback`.
 4. Copy the **client ID**. It isn't a secret, and there's no secret to copy.
-5. Sign in. Your browser opens Xero's own page, where you choose the organisation. Try Xero's **Demo Company** first:
+5. Sign in. Your browser opens Xero's own page, where you choose the organisation. Try Xero's **Demo Company** first: log in at [my.xero.com](https://my.xero.com), choose **Try the Demo Company** under your list of organisations, and check the top left says Demo Company (AU):
 
    ```bash
    python3 tools/xero.py setup --client-id YOUR_CLIENT_ID
@@ -49,7 +49,7 @@ You need Python 3.9 or later, and a Xero login that can add invoices and bills.
    python3 tools/xero.py accounts
    ```
 
-7. If you track jobs, add a tracking category called `Job` in Xero, with your job numbers as its options. Or add `--no-tracking` when you send.
+7. If you track jobs, add a tracking category called `Job` in Xero, with your job numbers as its options, spelled exactly as in the brain. Or add `--no-tracking` when you send.
 
 Then see what would go in. This changes nothing:
 
@@ -60,6 +60,10 @@ python3 tools/xero.py send ledger.yaml --accounts accounts.yaml
 It lists every draft, anything already in Xero, and a confirm code. Run it
 again with `--confirm` and that code to create the drafts. If any figure
 changes in between, the code stops working and nothing is sent.
+
+It gives you a link to each draft invoice and bill. In Xero, they're under
+**Sales → Invoices → Draft** and **Purchases → Bills → Draft**. Drafts don't
+show on Xero's home page or in reports until you approve them.
 
 It creates **drafts only**. It can't approve, email, pay, change or delete
 anything. Payments aren't sent: match them from your bank feed. The access it

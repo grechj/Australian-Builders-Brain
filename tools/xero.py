@@ -20,8 +20,8 @@ https://developer.xero.com/app/manage, type "Mobile or desktop app", with the
 redirect URI http://localhost:8765/callback (docs/integrations.md has the
 steps). The sign-in is saved on this computer by tools/keys.py.
 
-From Xero's OAuth, scopes and API pages and its OpenAPI spec, checked
-25/12/2026. Xero's terms ban using data from its API to train AI models:
+From Xero's OAuth, scopes and API pages and its OpenAPI spec, and tried on its
+Demo Company (AU), 25/12/2026. Xero's terms ban using data from its API to train AI models:
 if you use this with Claude, turn off model training first (PRIVACY.md).
 """
 
@@ -270,7 +270,7 @@ def plan(ledger: dict, accounts: dict, only: list[str] | None, tracking: bool) -
                        "total_inc_gst": finance.money(total), "record": draft(t, item, tracking)})
 
     problems, warnings, skipped, create = [], list(checked["warnings"]), [], []
-    codes = {str(a.get("Code")) for a in call("Accounts").get("Accounts") or [] if a.get("Status") == "ACTIVE"}
+    names = {str(a.get("Code")): a.get("Name", "") for a in call("Accounts").get("Accounts") or [] if a.get("Status") == "ACTIVE"}
     options = {(c["Name"], o["Name"]) for c in call("TrackingCategories").get("TrackingCategories") or []
                for o in c.get("Options") or [] if o.get("Status", "ACTIVE") == "ACTIVE"}
     problems += [f"{w['number']}: a number with a comma in it can't be looked up in Xero. Enter it by hand." for w in wanted if "," in w["number"]]
@@ -286,30 +286,43 @@ def plan(ledger: dict, accounts: dict, only: list[str] | None, tracking: bool) -
         if same:
             warnings.append(f"{w['number']}: Xero has a bill with this number from {same[0][0]}. Check it isn't the same supplier under another name.")
         for line in r["LineItems"]:
-            if line["AccountCode"] not in codes:
+            if line["AccountCode"] not in names:
                 problems.append(f"{w['number']}: account {line['AccountCode']} isn't an active account in Xero. Fix accounts.yaml or add it in Xero.")
             for tr in line.get("Tracking", []):
                 if (tr["Name"], tr["Option"]) not in options:
-                    problems.append(f"{w['number']}: Xero has no tracking category {tr['Name']!r} with the option {tr['Option']!r}. Add it in Xero, or use --no-tracking.")
+                    has = sorted(o for n, o in options if n == tr["Name"])
+                    problems.append(f"{w['number']}: Xero has no tracking category {tr['Name']!r} with the option {tr['Option']!r}"
+                                    f" ({'it has ' + ', '.join(has[:20]) if has else 'no options found under that name'}). Add it in Xero, or use --no-tracking.")
         create.append(w)
     saved = keys.load("xero")
     code = hashlib.sha256(json.dumps([saved["tenant_id"], [w["record"] for w in create]], sort_keys=True).encode()).hexdigest()[:10]
-    return {"organisation": saved["tenant_name"], "create": create, "already_in_xero": skipped,
+    org = (call("Organisation").get("Organisations") or [{}])[0]     # before sending, so a failure here can't hide what was sent
+    return {"organisation": saved["tenant_name"], "short_code": org.get("ShortCode", ""), "account_names": names, "create": create, "already_in_xero": skipped,
             "problems": sorted(set(problems)), "warnings": warnings, "confirm": code if create and not problems else None}
 
 
 def preview(p: dict) -> dict:
     shown = [{k: w[k] for k in ("kind", "number", "contact", "total_inc_gst")}
              | {"date": w["record"]["Date"], "due": w["record"].get("DueDate", ""),
-                "lines": [f"{l['Description']}: {finance.money(Decimal(l['Quantity']) * Decimal(l['UnitAmount']))} ex GST, account {l['AccountCode']}, {l['TaxType']}"
+                "lines": [f"{l['Description']}: {finance.money(Decimal(l['Quantity']) * Decimal(l['UnitAmount']))} ex GST, account {l['AccountCode']} {p['account_names'].get(l['AccountCode'], '(not in Xero)')}, {l['TaxType']}"
+                          + "".join(f", {tr['Name']} {tr['Option']}" for tr in l.get("Tracking", []))
                           for l in w["record"]["LineItems"]]} for w in p["create"]]
+    p = {k: v for k, v in p.items() if k not in ("account_names", "short_code")}
     return {**p, "nothing_sent_yet": True, "would_create_as_drafts": shown, "create": len(shown)}
+
+
+def where(short_code: str, record: dict) -> str:
+    """Where the user finds a draft: Xero's lists hide drafts from the home page and reports."""
+    page = {"ACCREC": "AccountsReceivable", "ACCPAY": "AccountsPayable"}.get(record.get("Type"))
+    if not page:       # shortcut: no link for credit notes until one is tried on a real organisation
+        return "In Xero's Draft list for " + ("invoices (Sales)" if record.get("Type") == "ACCRECCREDIT" else "bills (Purchases)")
+    return f"https://go.xero.com/organisationlogin/default.aspx?shortcode={short_code}&redirecturl=/{page}/Edit.aspx?InvoiceID={record.get('InvoiceID')}"
 
 
 def send(p: dict) -> dict:
     created, failed = [], []
-    for endpoint in ("Invoices", "CreditNotes"):
-        todo = [w for w in p["create"] if w["endpoint"] == endpoint]
+    for endpoint, kind, _ in KINDS.values():      # Xero refuses sales invoices and bills in one request
+        todo = [w for w in p["create"] if w["record"]["Type"] == kind]
         for i in range(0, len(todo), BATCH):
             batch = todo[i:i + BATCH]
             body = {endpoint: [w["record"] for w in batch]}
@@ -328,9 +341,10 @@ def send(p: dict) -> dict:
                     continue
                 total = finance.money(r.get("Total", 0))
                 created.append({"number": w["number"], "contact": w["contact"], "status": r.get("Status"), "total_inc_gst": total,
+                                "open": where(p["short_code"], r),
                                 **({"check": f"The ledger says {w['total_inc_gst']}"} if total != w["total_inc_gst"] else {})})
     return {"organisation": p["organisation"], "created_as_drafts": created, "failed": failed, "already_in_xero": p["already_in_xero"],
-            "next": "Check and approve the drafts in Xero. Payments weren't sent: match them from your bank feed."}
+            "next": "Check and approve the drafts in Xero: Sales > Invoices > Draft, and Purchases > Bills > Draft. They don't show on the home page or in reports until approved. Payments weren't sent: match them from your bank feed."}
 
 
 def main() -> None:

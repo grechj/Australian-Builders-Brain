@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-25
+* **Update**: [Accounts and tax](/contracts/accounts_and_tax.md) notes that Xero drafts were tried on Xero's Demo Company (AU).
 * **Update**: [Accounts and tax](/contracts/accounts_and_tax.md) covers drafts straight into Xero (`tools/xero.py`) and plain CSV for other software, and corrects what the official connectors can do: Xero's and MYOB's only read. [Materials estimating](/contracts/materials_estimating.md) points to the Bunnings key set-up.
 * **Creation**: Added the [business rates](/computations/business_rates.md) computation: what a business charges and pays, and what past jobs left after bills, from its own old documents.
 

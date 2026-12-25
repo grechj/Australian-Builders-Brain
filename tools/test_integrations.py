@@ -3,8 +3,9 @@
 Usage:
     python tools/test_integrations.py
 
-The stand-in Xero keeps Xero's documented rules: PKCE sign-in, refresh tokens
-that work once, sales numbers that are unique and bill numbers that aren't.
+The stand-in Xero keeps Xero's rules: PKCE sign-in, refresh tokens that work
+once, sales numbers that are unique and bill numbers that aren't, and one type
+of record per request (found on a real Demo Company, 25/12/2026).
 It shows the brain keeps its promises (drafts only, nothing without the
 preview's code, no duplicates). It can't show that the real services agree.
 """
@@ -85,8 +86,12 @@ class Fake(BaseHTTPRequestHandler):
             return self.answer({}, 401)
         if name == "connections":
             return self.answer(X["orgs"])
+        if name == "Organisation":
+            return self.answer({"Organisations": [{"Name": "Demo Company (AU)", "ShortCode": "!abc"}]})
         if name == "Accounts":
-            return self.answer({"Accounts": [{"Code": c, "Status": "ACTIVE"} for c in ("200", "310", "429", "710", "625", "805")]})
+            return self.answer({"Accounts": [{"Code": c, "Name": n, "Status": "ACTIVE"} for c, n in {
+                "200": "Sales", "310": "Cost of Goods Sold", "429": "General Expenses", "710": "Office Equipment",
+                "625": "Retentions Receivable", "807": "Retentions Payable"}.items()]})
         if name == "TrackingCategories":
             return self.answer({"TrackingCategories": [{"Name": "Job", "Options": [{"Name": o, "Status": "ACTIVE"} for o in X["options"]]}]})
         field = "InvoiceNumber" if name == "Invoices" else "CreditNoteNumber"
@@ -102,6 +107,8 @@ class Fake(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         X["writes"].append({"tenant": self.headers["Xero-Tenant-Id"], "body": body})
         (name, rows), = body.items()
+        if len({r["Type"] for r in rows}) > 1:
+            return self.answer({"ErrorNumber": 10, "Message": "A request cannot contain both ACCREC and ACCPAY invoices."}, 400)
         out = []
         for r in copy.deepcopy(rows):
             number = r.get("InvoiceNumber") or r.get("CreditNoteNumber")
@@ -110,6 +117,7 @@ class Fake(BaseHTTPRequestHandler):
                 continue
             net = sum(float(l["Quantity"]) * float(l["UnitAmount"]) for l in r["LineItems"])
             gst = sum(round(float(l["Quantity"]) * float(l["UnitAmount"]) * 0.1 + 1e-9, 2) for l in r["LineItems"] if l["TaxType"] in ("INPUT", "OUTPUT", "CAPEXINPUT"))
+            r["InvoiceID" if name == "Invoices" else "CreditNoteID"] = f"id-{number}"
             X["records"].append(r)
             out.append({**r, "Total": round(net + gst, 2)})
         self.answer({name: out})
@@ -157,6 +165,9 @@ def test_xero(tmp: Path) -> None:
     expect("preview sends nothing", (code, r["nothing_sent_yet"], X["writes"]), (0, True, []))
     shown = {w["number"]: w["total_inc_gst"] for w in r["would_create_as_drafts"]}
     expect("preview totals, by hand", (shown["INV-003"], shown["CE-2291"], shown["HTS-CR-881"]), ("100696.00", "7040.00", "352.00"))
+    retention = [l for w in r["would_create_as_drafts"] for l in w["lines"] if "807" in l]
+    expect("preview names each account, so a wrong code stands out", "account 807 Retentions Payable" in retention[0])
+    expect("and the job each line is tagged to", retention[0].endswith(", Job SB-2027-014"))
     code, _, err = run(xero, *send, "--confirm", "0000000000")
     expect("a wrong code sends nothing", (code, "Nothing was sent" in err, X["writes"]), (2, True, []))
     changed = tmp / "ledger.yaml"
@@ -164,6 +175,9 @@ def test_xero(tmp: Path) -> None:
     code, _, _ = run(xero, "send", str(changed), "--accounts", ACCOUNTS, "--confirm", r["confirm"])
     expect("a figure changed after the preview sends nothing", (code, X["writes"]), (2, []))
 
+    X["options"] = ["B-2027-014"]      # a real slip, from the Demo Company test
+    code, bad, _ = run(xero, *send)
+    expect("a mistyped job shows what Xero has", "it has B-2027-014" in bad["problems"][0])
     X["options"] = []
     code, bad, _ = run(xero, *send)
     expect("a missing job in Xero is a problem, with no code", (code, bad["confirm"], "no tracking category" in bad["problems"][0]), (1, None, True))
@@ -177,6 +191,10 @@ def test_xero(tmp: Path) -> None:
     expect("an expired sign-in renews, and the drafts are made", (code, len(r["created_as_drafts"]), r["failed"]), (0, total, []))
     expect("the new refresh token is kept", keys.load("xero")["refresh_token"], X["refresh"])
     expect("Xero's totals match the ledger's", [c for c in r["created_as_drafts"] if "check" in c], [])
+    links = {c["number"]: c["open"] for c in r["created_as_drafts"]}
+    expect("each draft says where to open it", (links["INV-003"], links["HTS-CR-881"]),
+           ("https://go.xero.com/organisationlogin/default.aspx?shortcode=!abc&redirecturl=/AccountsReceivable/Edit.aspx?InvoiceID=id-INV-003",
+            "In Xero's Draft list for bills (Purchases)"))
     sent = [x for w in X["writes"] for rows in w["body"].values() for x in rows]
     expect("every one is a draft, to the right organisation", ({x["Status"] for x in sent}, {w["tenant"] for w in X["writes"]}), ({"DRAFT"}, {"t1"}))
     credit = [x for x in sent if x.get("CreditNoteNumber") == "HTS-CR-881"][0]
