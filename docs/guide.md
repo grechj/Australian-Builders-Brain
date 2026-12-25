@@ -272,13 +272,19 @@ Builders who check a draft page against the source can add themselves to its
 
 ## Install in detail
 
-**Most people:** follow [Get started](../README.md#get-started-5-minutes-no-terminal) in the README. It needs no terminal. In a plain chat the skills still answer questions and write documents, but the jobs folder, inbox, home page and dashboard need Cowork or the Code tab, which can work in a folder on your computer.
+**Most people:** follow [Install it from GitHub](../README.md#install-it-from-github-5-minutes-no-terminal) in the README. It needs no terminal, and the brain isn't in Claude's own plugin directory yet. In a plain chat the skills still answer questions and write documents, but the jobs folder, inbox, home page and dashboard need Cowork or the Code tab, which can work in a folder on your computer.
 
 **Claude Code in a terminal:**
 
 ```bash
-claude plugin install australian-builders-brain --marketplace grechj/Australian-Builders-Brain
+claude plugin marketplace add grechj/Australian-Builders-Brain
 ```
+
+```bash
+claude plugin install australian-builders-brain@australian-builders-brain
+```
+
+To update later: `claude plugin update australian-builders-brain@australian-builders-brain`.
 
 The first time a session starts, the plugin sets up its own Python
 environment (Python 3.9 or later must be installed). If that fails, it says why at the start
@@ -295,7 +301,7 @@ saving the same job at once can overwrite each other.
 
 ## Disclaimer
 
-The documents this produces are drafts. They are not legal advice. Check
+The brain is in beta: expect errors, and changes as it improves. The documents this produces are drafts. They are not legal advice. Check
 them against your actual contract and your state's legislation, and get
 advice from a lawyer or your industry association before relying on them in
 a dispute.
