@@ -1,17 +1,23 @@
 """Look up Bunnings products and prices through the official Bunnings APIs.
 
 Usage:
+    python tools/bunnings.py setup                               # save your own keys on this computer (run it yourself, in a terminal)
     python tools/bunnings.py check                               # are the credentials working?
     python tools/bunnings.py stores "Newcastle"                  # find a store's 4-digit location code
     python tools/bunnings.py search "90x45 MGP10 treated pine 4.8m" --store 6401 --limit 5
     python tools/bunnings.py price 0123456 2345678 --store 6401  # prices inc GST at that store
+    python tools/bunnings.py forget                              # delete the saved keys
 
 Add --json for machine-readable output.
 
-Credentials: register at https://developer.sandbox.bunnings.com.au, create an
-app, and ask Bunnings for access to the Query Item, Query Pricing and Query
-Location products (sandbox, then test, then live; Bunnings approves each
-step). Then set:
+Getting keys (docs/integrations.md has the steps): register at
+https://developer.sandbox.bunnings.com.au, create a team and an app, and add
+the Query Item, Query Pricing and Query Location products. Sandbox needs no
+approval and returns made-up data. Bunnings reviews test, then live access,
+and may ask for partner status. Each environment has its own keys.
+
+`setup` asks for the keys without showing them, tries them, and saves them
+with tools/keys.py. These environment variables win over saved keys:
 
     BUNNINGS_CLIENT_ID      the app's consumer key
     BUNNINGS_CLIENT_SECRET  the app's consumer secret
@@ -28,6 +34,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import sys
@@ -35,6 +42,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import keys
 
 ENVIRONMENTS = {
     "live": {"token": "https://authorisation.api.bunnings.com.au/connect/token", "api": "api.bunnings.com.au"},
@@ -49,8 +58,17 @@ class BunningsError(Exception):
     pass
 
 
+def credentials() -> tuple[str, str, str]:
+    """Client ID, secret and environment: all from the environment variables, or all from the saved keys."""
+    if os.environ.get("BUNNINGS_CLIENT_ID") or os.environ.get("BUNNINGS_CLIENT_SECRET"):
+        return (os.environ.get("BUNNINGS_CLIENT_ID", ""), os.environ.get("BUNNINGS_CLIENT_SECRET", ""),
+                os.environ.get("BUNNINGS_ENV", "live").lower())
+    saved = keys.load("bunnings")
+    return saved.get("client_id", ""), saved.get("client_secret", ""), saved.get("env") or os.environ.get("BUNNINGS_ENV", "live").lower()
+
+
 def env() -> dict:
-    name = os.environ.get("BUNNINGS_ENV", "live").lower()
+    name = credentials()[2]
     if name not in ENVIRONMENTS:
         raise BunningsError(f"BUNNINGS_ENV must be one of {', '.join(ENVIRONMENTS)}")
     return {"name": name, **ENVIRONMENTS[name]}
@@ -63,9 +81,9 @@ def base(api: str) -> str:
 def token() -> str:
     if _token.get("value") and _token["expires"] > time.time() + 60:
         return _token["value"]
-    cid, secret = os.environ.get("BUNNINGS_CLIENT_ID"), os.environ.get("BUNNINGS_CLIENT_SECRET")
+    cid, secret, _ = credentials()
     if not cid or not secret:
-        raise BunningsError("Set BUNNINGS_CLIENT_ID and BUNNINGS_CLIENT_SECRET (see the top of tools/bunnings.py for how to get them).")
+        raise BunningsError("No Bunnings keys yet. Run `python tools/bunnings.py setup` in a terminal (docs/integrations.md says how to get them).")
     body = urllib.parse.urlencode({"client_id": cid, "client_secret": secret, "grant_type": "client_credentials"}).encode()
     req = urllib.request.Request(env()["token"], data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
     data = _send(req)
@@ -167,17 +185,43 @@ def prices(item_numbers: list[str], store: str) -> list[dict]:
     return out
 
 
+def setup() -> dict:
+    if not sys.stdin.isatty():
+        raise BunningsError("Run setup yourself in a terminal, so your secret never goes through a chat.")
+    if os.environ.get("BUNNINGS_CLIENT_ID") or os.environ.get("BUNNINGS_CLIENT_SECRET"):
+        raise BunningsError("BUNNINGS_CLIENT_ID or BUNNINGS_CLIENT_SECRET is set and would win over saved keys. Unset them first, or keep using them.")
+    name = input(f"Which environment are these keys for ({', '.join(ENVIRONMENTS)})? [live] ").strip().lower() or "live"
+    if name not in ENVIRONMENTS:
+        raise BunningsError(f"The environment must be one of {', '.join(ENVIRONMENTS)}")
+    new = {"client_id": input("Consumer key: ").strip(), "client_secret": getpass.getpass("Consumer secret (won't show): ").strip(), "env": name}
+    before = keys.load("bunnings")
+    keys.save("bunnings", new)
+    try:
+        token()
+    except BunningsError:
+        keys.save("bunnings", before or None)   # keep the keys that worked
+        raise
+    return {"ok": True, "environment": name, "saved_in": str(keys.location())}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("setup")
     sub.add_parser("check")
+    sub.add_parser("forget")
     p = sub.add_parser("stores"); p.add_argument("query")
     p = sub.add_parser("search"); p.add_argument("query"); p.add_argument("--store", required=True); p.add_argument("--limit", type=int, default=5)
     p = sub.add_parser("price"); p.add_argument("items", nargs="+"); p.add_argument("--store", required=True)
     args = parser.parse_args()
     try:
-        if args.cmd == "check":
+        if args.cmd == "setup":
+            result = setup()
+        elif args.cmd == "forget":
+            keys.save("bunnings", None)
+            result = {"ok": True, "forgotten": "bunnings"}
+        elif args.cmd == "check":
             token()
             result = {"ok": True, "environment": env()["name"]}
         elif args.cmd == "stores":
@@ -189,7 +233,9 @@ def main() -> None:
     except BunningsError as e:
         print(f"Bunnings API: {e}", file=sys.stderr)
         sys.exit(2)
-    if args.json or args.cmd == "check":
+    if env()["name"] == "sandbox" and args.cmd != "forget":
+        print("Sandbox: products and prices are made up. Don't quote from them.", file=sys.stderr)
+    if args.json or isinstance(result, dict):
         print(json.dumps(result, indent=2))
     else:
         for row in result:

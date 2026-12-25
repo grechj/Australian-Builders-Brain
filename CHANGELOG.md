@@ -3,6 +3,15 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.19.0 (2026-12-25)
+
+- **Clear about Anthropic.** The README, PRIVACY.md and set-up now say it plainly: the brain runs on your computer, but what you type and what Claude reads goes to Anthropic. They also say how to turn off training. PRIVACY.md used to say the start-of-session briefing was sent nowhere; that was wrong, because Claude reads it.
+- **Drafts straight into Xero** (`tools/xero.py`). Sign in on Xero's own page, see every invoice and bill first, then create exactly those as drafts. It skips numbers Xero already has, and can't approve, email, pay, change or delete. Not yet tried on a real Xero organisation.
+- **Bunnings key set-up** (`tools/bunnings.py setup`): asks for your own API keys without showing them, tries them, and saves them outside your jobs folder. Sandbox prices are flagged as made up. Not yet tried on the real API.
+- **Plain CSV and JSON for any other software** (`finance.py export --software generic`), or your bookkeeper.
+- Fixed: the brain said it could create drafts through Xero's and MYOB's Claude connectors. Those only read.
+- New: [connecting other software](docs/integrations.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), and issue and pull request forms.
+
 ## 0.18.0 (2026-12-25)
 
 - **Learn from your old jobs** (`archive` skill): link a folder of past jobs in Dropbox, Google Drive, OneDrive, iCloud Drive or Box, or use the drive's Claude connector. It lists what's there by name, reads the few you agree to, and never changes them (`tools/archive.py`).

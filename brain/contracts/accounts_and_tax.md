@@ -27,6 +27,12 @@ sources:
   - id: myob_fields
     resource: https://www.myob.com/au/support/myob-business/import-export/myob-business-importing-and-exporting-data-import-and-export-fields
     title: MYOB, Import and export fields
+  - id: xero_api
+    resource: https://developer.xero.com/documentation/api/accounting/invoices
+    title: Xero Developer, Accounting API Invoices
+  - id: xero_connector
+    resource: https://claude.com/marketplace/connectors/xero
+    title: Claude connector directory, Xero
   - id: openaccountants
     resource: https://github.com/openaccountants/openaccountants
     title: OpenAccountants, AI skills for tax (AU GST, BAS, TPAR, bookkeeping)
@@ -57,8 +63,8 @@ materials...) and a **tax code** (`gst`, `gst_free`, `export`,
 turns roles into your own account codes, once. Then `tools/finance.py`:
 
 1. **checks** the ledger (dates, tax codes, roles, ABN checksums, overpayments)
-2. **exports** import files for Xero (CSV), MYOB AccountRight (tab-delimited) or QuickBooks Online (CSV)
-3. **builds a payload** for pushing drafts through your own Xero, MYOB or QuickBooks connector
+2. **exports** import files for Xero (CSV), MYOB AccountRight (tab-delimited) or QuickBooks Online (CSV), or plain CSV for anything else
+3. **builds a payload** with your account and tax codes, which `tools/xero.py` turns into drafts in your own Xero
 4. works out the **BAS** GST labels ([BAS summary](/computations/bas_summary.md)) and the **TPAR** ([TPAR summary](/computations/tpar_summary.md)) as attested computations
 
 The ledger is per job; the accounting software stays the books of record.
@@ -71,14 +77,18 @@ originals in the job's `processed/` folder, linked from the ledger.
 | Software | Import file | Notes |
 |---|---|---|
 | Xero | Sales invoices CSV and bills CSV | Imports arrive as drafts. Choose "tax exclusive". Credit notes are negative amounts. Account codes, tax rate names and tracking options must match Xero exactly.[^xero_import] |
-| MYOB AccountRight | Service Sales and Service Purchases, tab-delimited | Cards, accounts, jobs and tax codes must already exist. Invoice numbers up to 8 characters. Back up first.[^myob_fields] MYOB Business (the browser product) has no invoice import: use the connector. |
+| MYOB AccountRight | Service Sales and Service Purchases, tab-delimited | Cards, accounts, jobs and tax codes must already exist. Invoice numbers up to 8 characters. Back up first.[^myob_fields] MYOB Business (the browser product) has no invoice import: use the plain CSV (`--software generic`). |
 | QuickBooks Online | Invoices CSV (and bills where your region offers it) | Columns are mapped on screen. No credit notes, and at most 100 invoices per file. Draft format: check against the sample file. |
 
+**Straight into Xero.** `tools/xero.py` signs in on Xero's own page, previews
+every transaction, skips numbers Xero already has, and creates **drafts only**
+once the user says yes to that preview.[^xero_api] The user approves them in
+Xero. It has been tested on a stand-in, not yet on a real organisation.
+
 **Connectors.** Xero (`mcp.xero.com`), MYOB (`mcp.myob.com`) and QuickBooks
-publish official connectors for Claude. Each user signs in with their own
-account, so no keys or passwords ever go in the brain. The accounts skill
-creates **drafts only**, after showing the user every transaction and getting
-a clear yes; the user approves them in their software.
+publish official connectors for Claude. As at 25 December 2026, Xero's and
+MYOB's only read, so they answer questions but can't take invoices.[^xero_connector]
+QuickBooks' lists tools that create records; the brain hasn't tried it.
 
 **Job tracking.** Code every line to the job: a Xero tracking category
 (`tracking_name` in the mapping, the job number as the option), an MYOB job
@@ -154,3 +164,5 @@ brain, so the brain points to them rather than including them.[^openaccountants]
 [^xero_import]: Xero Central, Import bills and credit notes
 [^myob_fields]: MYOB, Import and export fields
 [^openaccountants]: OpenAccountants, AI skills for tax (AU GST, BAS, TPAR, bookkeeping)
+[^xero_api]: Xero Developer, Accounting API Invoices
+[^xero_connector]: Claude connector directory, Xero

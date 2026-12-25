@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # At the start of each session: make sure the tools' Python is ready, then
 # tell Claude where the user's jobs folder stands, so it can welcome a new
-# user or open with a short briefing. Reads local files only; sends nothing.
+# user or open with a short briefing. Reads local files only. What it
+# prints becomes part of the conversation, so it goes to Anthropic with it.
 ROOT="${CLAUDE_PLUGIN_ROOT:-}"
 [ -n "$ROOT" ] || exit 0
 FOLDER="${CLAUDE_PROJECT_DIR:-$PWD}"

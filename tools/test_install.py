@@ -129,7 +129,7 @@ def test_zip(tmp: Path) -> None:
              "--spec", app / "examples/var_001_spec.yaml", "--out", tmp / "v.docx"],
             ["plan_estimate.py", "estimate", app / "examples/plan_example.yaml", "--out", tmp / "plan"],
             ["dashboard.py", app / "examples/projects_example.yaml", "--as-at", "31/10/2026", "--out", tmp / "dash"],
-            ["finance.py", "--help"], ["price_list.py", "--help"], ["catalogue.py", "--help"], ["usage.py", "--help"], ["bunnings.py", "--help"]]
+            ["finance.py", "--help"], ["price_list.py", "--help"], ["catalogue.py", "--help"], ["usage.py", "--help"], ["bunnings.py", "--help"], ["xero.py", "--help"]]
     for r in runs:
         p = subprocess.run([sys.executable, str(app / "tools" / r[0]), *map(str, r[1:])], capture_output=True, text=True, cwd=tmp)
         expect(f"from the zip: {r[0]} {r[1] if isinstance(r[1], str) else ''}", p.returncode, 0)

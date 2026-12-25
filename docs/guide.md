@@ -83,11 +83,11 @@ documents quickly:
 
 ## Pricing materials (materials skill)
 
-Each user prices their own job; no accounts or keys are needed:
+Each user prices their own job; no Bunnings account or keys are needed:
 
 - Keep your own price list (`python3 tools/price_list.py new my_prices.csv`). It is matched to each takeoff, only on an exact size, length, grade and treatment.
 - For anything missing, give Claude the shelf price, or let it look up the Bunnings product page for that item. Each price is saved to your list with its link and date, so the next job needs fewer lookups.
-- If you have your own approved [Bunnings API](https://developer.live.bunnings.com.au/explore) credentials, set `BUNNINGS_CLIENT_ID` and `BUNNINGS_CLIENT_SECRET` and the skill uses them. They stay on your machine.
+- If you have your own approved [Bunnings API](https://developer.live.bunnings.com.au/explore) credentials, save them with `python3 tools/bunnings.py setup` and the skill uses them ([how to get them](integrations.md#bunnings-prices)).
 
 Bunnings prices are a retail guide only; specialist suppliers often price
 better. The brain never scrapes the Bunnings website (its terms allow
@@ -193,10 +193,11 @@ Try it with the sample invoice and bank screenshot in `examples/inbox/`.
 Claims, invoices and bills from the other skills go into a per-job ledger
 (`ledger.yaml`), coded once to your own chart of accounts (`accounts.yaml`).
 From there `tools/finance.py` writes import files for Xero, MYOB
-AccountRight or QuickBooks Online, or the skill creates drafts through your
-own Xero, MYOB or QuickBooks connector after you approve them. It also works
+AccountRight or QuickBooks Online, or plain CSV for anything else, and
+`tools/xero.py` puts drafts straight into your own Xero after you approve them
+([set-up](integrations.md)). `tools/finance.py` also works
 out the job's BAS GST labels and the TPAR contractor payments as attested
-computations. Nothing is lodged, and no keys or logins are stored.
+computations. Nothing is lodged.
 
 ```bash
 python3 tools/finance.py export examples/ledger_example.yaml --accounts examples/accounts_example.yaml --out out/finance
@@ -251,7 +252,7 @@ python3 tools/dashboard.py examples/projects_example.yaml --as-at 31/10/2026 --o
 | `financials` | budget vs actual, job P&L, lessons learned | **working** |
 | `start` | first-run setup: profile, jobs folder, a practice job, and what to ask for your trade; builds the home page | **working** |
 | `projects` | project register, tags and folders; inbox for invoices, payment screenshots, dockets and photos, read, checked and filed per job | **working** |
-| `accounts` | job ledger, account mapping, Xero / MYOB / QuickBooks import files, drafts through the user's own connector, BAS GST labels, TPAR, CSV extracts and project dashboard | **working** (import formats: Xero checked against Xero's help, MYOB and QuickBooks draft) |
+| `accounts` | job ledger, account mapping, Xero / MYOB / QuickBooks / plain CSV files, drafts straight into Xero, BAS GST labels, TPAR, CSV extracts and project dashboard | **working** (import formats: Xero checked against Xero's help, MYOB and QuickBooks draft; Xero drafts untested against a real organisation) |
 | `materials` | materials list and rough order of magnitude price for 14 kinds of job, priced per user from their own price list and Bunnings lookups (official API optional), with pack sizes and pack mixes from the product catalogue; material guides; learning from use | **working** (optional API client untested against live) |
 | `plans` | house plan (PDF or photo) to a materials estimate on an editable page: rooms, finishes, cladding, roof, inside framing, insulation, wiring and plumbing rough-in | **new**: tried on one real set (a two-storey addition); check what it reads against yours |
 | `ncc` | NCC 2025 and NCC 2022 lookups with clause citations, filtered by trade, state and edition; plain-English code guides with every figure pinned to the code | **working** |
@@ -263,7 +264,7 @@ editions, and turn the PDF checklists into wiki playbooks.
 
 ## Contributing
 
-Read [`AGENTS.md`](../AGENTS.md). In short: use `_` in names, put
+Read [`CONTRIBUTING.md`](../CONTRIBUTING.md), then [`AGENTS.md`](../AGENTS.md). In short: use `_` in names, put
 `[UPPER_SNAKE_CASE]` placeholders in templates, give every brain page OKF
 frontmatter, and run `python3 tools/okf_lint.py` and `python3 tools/test_examples.py` before opening a PR.
 Builders who check a draft page against the source can add themselves to its
