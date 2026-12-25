@@ -2,6 +2,11 @@
 
 **Your paperwork, sorted.** A free set of Claude skills for Australian builders and tradies. Tell it what happened on site and it writes the quote, variation, claim, notice or SWMS. Drop in a supplier invoice and it reads it, checks it and files it against the job. It knows the National Construction Code for your state.
 
+> [!WARNING]
+> **This is a beta.** It will make mistakes, and it will change as it gets better. Check every document, price, date and building code answer before you use it, and keep your own copies of anything important. Found something wrong? [Tell us](https://github.com/grechj/Australian-Builders-Brain/issues/new/choose) (leave out client names and prices). [What's changed](CHANGELOG.md)
+
+<!-- Keeps GitHub from joining the two boxes. -->
+
 > [!IMPORTANT]
 > **It runs on your computer, but it sends data to Anthropic.** Your files and the brain's tools stay on your machine. The thinking is done by Claude, Anthropic's AI, on Anthropic's servers. So what you type, and the contents of any file Claude reads (invoices, plans, client names, prices), goes to Anthropic, and you should expect it to be handled outside Australia. On Free, Pro and Max plans it may be used to train Claude unless you turn that off in **Settings → Privacy**. [What is sent, and how to limit it](PRIVACY.md#what-goes-to-anthropic)
 
@@ -56,19 +61,42 @@ flowchart LR
 You check and approve each document and entry. See the pieces working with
 made-up jobs in [`examples/`](examples/).
 
-## Get started (5 minutes, no terminal)
+## Install it from GitHub (5 minutes, no terminal)
+
+The brain **isn't in Claude's own plugin directory**, so searching for it there
+won't find it. You add it from this GitHub page instead. You don't need a
+GitHub account.
 
 You need a Claude Pro or Max plan and the [Claude desktop app](https://claude.ai/download).
 
+**Add the brain to Claude**
+
 1. In your web browser, go to [claude.ai → Customize → Plugins](https://claude.ai/customize/plugins), then **Add → Add marketplace**.
-2. Enter `grechj/Australian-Builders-Brain` and press **Sync**. On the **Discover** tab, find **Australian Builder's Brain** and click **Add**. Turn on **Sync automatically** to get updates.
-3. In the desktop app, open **Cowork**, then **Projects → +**. Choose **Start from scratch** and call it `Jobs` (or **Use an existing folder**, for example one in Dropbox, Google Drive or OneDrive so you can add photos from your phone).
-4. Click the project to start a session. The brain says hello and offers to set you up.
-5. Say **"set me up"**. It asks your trade, state and business details (or reads them off an old invoice), walks you through a practice job and shows you what to ask. You finish with a home page, a dashboard and a cheat sheet to print. The first session can take a little longer to start while it gets its tools ready.
+2. Enter `grechj/Australian-Builders-Brain` and press **Sync**. This tells Claude to look on GitHub.
+3. The brain now shows on the **Discover** tab. Find **Australian Builder's Brain** and click **Add**.
+4. Turn on **Sync automatically**, so you get fixes as they come out.
 
-If adding the marketplace fails in the desktop app, do step 1 and 2 on claude.ai in a browser; the plugin then appears in the desktop app too. No luck either way? Download **australian-builders-brain.zip** from the [latest release](https://github.com/grechj/Australian-Builders-Brain/releases/latest) and use **Add → Upload plugin** instead (re-upload a new zip to update).
+**Set it up**
 
-Using Claude Code in a terminal? `claude plugin install australian-builders-brain --marketplace grechj/Australian-Builders-Brain`
+1. In the desktop app, open **Cowork**, then **Projects → +**. Choose **Start from scratch** and call it `Jobs` (or **Use an existing folder**, for example one in Dropbox, Google Drive or OneDrive so you can add photos from your phone).
+2. Click the project to start a session. The brain says hello and offers to set you up.
+3. Say **"set me up"**. It asks your trade, state and business details (or reads them off an old invoice), walks you through a practice job and shows you what to ask. You finish with a home page, a dashboard and a cheat sheet to print. The first session can take a little longer to start while it gets its tools ready.
+
+**If that doesn't work, use the download**
+
+1. Download [australian-builders-brain.zip](https://github.com/grechj/Australian-Builders-Brain/releases/latest/download/australian-builders-brain.zip). Don't unzip it, and don't use GitHub's green **Code** button: that's a different file.
+2. In [Customize → Plugins](https://claude.ai/customize/plugins), choose **Add → Upload plugin** and pick the zip.
+3. This way doesn't update itself. To update, download and upload it again.
+
+**Using Claude Code in a terminal?** Run these two commands:
+
+```bash
+claude plugin marketplace add grechj/Australian-Builders-Brain
+```
+
+```bash
+claude plugin install australian-builders-brain@australian-builders-brain
+```
 
 ## What it looks like
 

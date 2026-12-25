@@ -3,6 +3,11 @@
 All notable changes to the Australian Builder's Brain. Versions follow the
 plugin version in `.claude-plugin/plugin.json`.
 
+## 0.19.1 (2026-12-25)
+
+- **Marked as a beta** in the README, the guide, the plugin's description and set-up: expect errors, and changes as it improves.
+- Clearer steps for installing from GitHub, with a direct download link. The brain isn't in Claude's own plugin directory yet.
+
 ## 0.19.0 (2026-12-25)
 
 - **Clear about Anthropic.** The README, PRIVACY.md and set-up now say it plainly: the brain runs on your computer, but what you type and what Claude reads goes to Anthropic. They also say how to turn off training. PRIVACY.md used to say the start-of-session briefing was sent nowhere; that was wrong, because Claude reads it.

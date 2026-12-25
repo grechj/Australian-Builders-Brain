@@ -63,7 +63,7 @@ than one trade, pick the main one and say they can change it.
 Say this once, with your reply to their answer and before you read any of
 their files or details:
 
-> One thing to know: your files stay on your computer, but whatever I read or you type goes to Anthropic, the company that makes Claude, overseas. You can stop it being used to train Claude in Settings → Privacy. Leave out anything you don't want sent.
+> One thing to know: your files stay on your computer, but whatever I read or you type goes to Anthropic, the company that makes Claude, overseas. You can stop it being used to train Claude in Settings → Privacy. Leave out anything you don't want sent. And this is a beta, so check what I make before you use it.
 
 If they want more, answer from `$ABB/PRIVACY.md`.
 
