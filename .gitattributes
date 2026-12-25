@@ -9,6 +9,7 @@
 /docs/images/home.png export-ignore
 /docs/images/dashboard.png export-ignore
 /docs/images/variation_notice.png export-ignore
+/docs/video export-ignore
 /tools/test_*.py export-ignore
 /tools/ncc_ingest.py export-ignore
 /tools/ncc_pdf_ingest.py export-ignore
